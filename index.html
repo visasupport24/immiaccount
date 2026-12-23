@@ -5,248 +5,88 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Visa Holder Enquiry</title>
   <style>
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      font-family: Arial, Helvetica, sans-serif;
-    }
-
-    body {
-      background-color: #d9d9d9;
-      display: flex;
-      justify-content: center;
-    }
-
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: Arial, Helvetica, sans-serif; }
+    body { background-color: #d9d9d9; display: flex; justify-content: center; }
     .page-wrapper {
-      width: 100%;
-      max-width: 480px;
-      background-color: #ffffff;
-      min-height: 100vh;
-      box-shadow: 0 0 8px rgba(0, 0, 0, 0.15);
-      display: flex;
-      flex-direction: column;
+      width: 100%; max-width: 520px; background-color: #ffffff;
+      min-height: 100vh; box-shadow: 0 0 8px rgba(0, 0, 0, 0.15);
+      display: flex; flex-direction: column;
     }
-
-    /* Header Section */
-    .header {
-      background-color: #072243;
-      color: #ffffff;
-      padding: 16px 14px 10px 14px;
-    }
-
-    .brand-area {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      border-bottom: 1px solid #3c5470;
-      padding-bottom: 12px;
-    }
-
+    .header { background-color: #072243; color: #ffffff; padding: 16px 14px 10px 14px; }
+    .brand-area { display: flex; align-items: center; gap: 12px; border-bottom: 1px solid #3c5470; padding-bottom: 12px; }
     .logo-placeholder {
-      width: 65px;
-      height: 55px;
-      border: 1px dashed #8da4be;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 11px;
-      text-align: center;
-      color: #cbd5e1;
-      flex-shrink: 0;
+      width: 65px; height: 55px; border: 1px dashed #8da4be;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 11px; text-align: center; color: #cbd5e1; flex-shrink: 0;
     }
-
-    .brand-title h1 {
-      font-size: 17px;
-      font-weight: normal;
-      font-family: Georgia, "Times New Roman", serif;
-      letter-spacing: 0.3px;
-    }
-
-    .brand-title .divider-line {
-      height: 1px;
-      background-color: #ffffff;
-      margin: 6px 0;
-      opacity: 0.7;
-    }
-
-    .brand-title p {
-      font-size: 14px;
-      font-weight: bold;
-      font-family: Georgia, "Times New Roman", serif;
-    }
-
-    .header-sub {
-      text-align: right;
-      margin-top: 8px;
-    }
-
-    .help-link {
-      color: #ffffff;
-      font-size: 12px;
-      text-decoration: underline;
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-    }
-
-    .portal-subtitle {
-      color: #b0c4de;
-      font-size: 15px;
-      margin-top: 4px;
-    }
-
-    /* Form Section */
+    .brand-title h1 { font-size: 17px; font-weight: normal; font-family: Georgia, serif; }
+    .brand-title .divider-line { height: 1px; background-color: #ffffff; margin: 6px 0; opacity: 0.7; }
+    .brand-title p { font-size: 14px; font-weight: bold; font-family: Georgia, serif; }
+    .header-sub { text-align: right; margin-top: 8px; }
+    .portal-subtitle { color: #b0c4de; font-size: 15px; margin-top: 4px; }
     .section-bar {
-      background-color: #072243;
-      color: #ffffff;
-      font-size: 13px;
-      font-weight: bold;
-      padding: 6px 10px;
-      margin-top: 2px;
+      background-color: #072243; color: #ffffff; font-size: 13px; font-weight: bold;
+      padding: 8px 12px; margin-top: 2px; display: flex; justify-content: space-between; align-items: center;
     }
-
-    .form-container {
-      padding: 10px;
-      font-size: 13px;
-      color: #111111;
+    .form-container { padding: 12px; font-size: 13px; color: #111111; }
+    .required-star { color: #cc0000; font-weight: bold; }
+    .form-group { margin-bottom: 12px; }
+    .form-group label { display: block; margin-bottom: 4px; }
+    select, input[type="text"], input[type="date"] {
+      width: 100%; padding: 7px 8px; border: 1px solid #888888; border-radius: 2px; font-size: 13px; background-color: #f8f8f8;
     }
-
-    .intro-text {
-      margin-bottom: 12px;
-      line-height: 1.4;
-    }
-
-    .required-star {
-      color: #cc0000;
-      font-weight: bold;
-    }
-
-    .form-group {
-      margin-bottom: 12px;
-    }
-
-    .form-group label {
-      display: block;
-      margin-bottom: 4px;
-      font-weight: normal;
-    }
-
-    .input-row {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    select,
-    input[type="text"],
-    input[type="date"] {
-      width: 100%;
-      padding: 6px 8px;
-      border: 1px solid #888888;
-      border-radius: 2px;
-      font-size: 13px;
-      background-color: #f8f8f8;
-    }
-
-    .date-input {
-      max-width: 190px;
-      background-color: #ffffff;
-    }
-
-    .help-icon {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      width: 16px;
-      height: 16px;
-      background-color: #0b3b6e;
-      color: #ffffff;
-      border-radius: 50%;
-      font-size: 11px;
-      font-weight: bold;
-      cursor: pointer;
-      flex-shrink: 0;
-    }
-
-    .below-icon {
-      margin-top: 4px;
-    }
-
-    .terms-link {
-      display: inline-block;
-      color: #003399;
-      text-decoration: underline;
-      margin: 6px 0 10px 0;
-    }
-
-    .checkbox-group {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      margin-bottom: 14px;
-    }
-
-    .checkbox-group input[type="checkbox"] {
-      width: 16px;
-      height: 16px;
-    }
-
-    /* Buttons */
-    .button-row {
-      display: flex;
-      justify-content: space-between;
-      border-top: 1px solid #cccccc;
-      padding-top: 10px;
-      margin-bottom: 12px;
-    }
-
+    .checkbox-group { display: flex; align-items: center; gap: 6px; margin: 12px 0; }
+    .button-row { display: flex; justify-content: space-between; border-top: 1px solid #cccccc; padding-top: 10px; }
     button {
-      padding: 5px 12px;
-      font-size: 13px;
-      border: 1px solid #767676;
-      background-color: #efefef;
-      border-radius: 2px;
-      cursor: pointer;
+      padding: 6px 14px; font-size: 13px; border: 1px solid #767676;
+      background-color: #efefef; border-radius: 2px; cursor: pointer;
+    }
+    button.primary-btn { background-color: #072243; color: #fff; border-color: #072243; }
+    button:hover { opacity: 0.9; }
+
+    /* Applicant List Table */
+    .list-table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 12px; }
+    .list-table th, .list-table td { border: 1px solid #cccccc; padding: 8px 6px; text-align: left; vertical-align: middle; }
+    .list-table th { background-color: #072243; color: #ffffff; }
+    .applicant-photo { width: 45px; height: 45px; object-fit: cover; border-radius: 4px; border: 1px solid #999; }
+    .status-badge {
+      display: inline-block; padding: 3px 6px; border-radius: 3px;
+      font-weight: bold; font-size: 11px; background: #e6f0fa; color: #072243;
     }
 
-    button:hover {
-      background-color: #e2e2e2;
+    /* Details Modal / Card */
+    .details-card {
+      border: 1px solid #072243; background: #f9fbfd; padding: 14px; margin-top: 10px; border-radius: 4px;
+    }
+    .detail-item {
+      border-bottom: 1px solid #d0d7de; padding: 12px 0;
+    }
+    .detail-item:last-child { border-bottom: none; }
+    .detail-item h4 { color: #072243; margin-bottom: 4px; font-size: 14px; }
+    .detail-item p { margin-bottom: 8px; font-size: 13px; }
+    .doc-btn {
+      background-color: #0b3b6e; color: #ffffff; border: none; padding: 5px 10px; font-size: 12px; border-radius: 3px;
     }
 
-    /* Result Box */
-    #resultBox {
-      padding: 12px;
-      margin-bottom: 14px;
-      border: 1px solid #072243;
-      background-color: #f0f4f8;
-      display: none;
-      line-height: 1.6;
+    /* Document Viewer Modal */
+    .modal-overlay {
+      position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+      background: rgba(0,0,0,0.75); display: none; justify-content: center; align-items: center; z-index: 1000; padding: 10px;
     }
-
-    /* Footer */
-    .footer {
-      border-top: 1px solid #999999;
-      padding: 10px;
-      font-size: 12px;
-      line-height: 1.6;
+    .modal-content {
+      background: #fff; width: 100%; max-width: 480px; max-height: 90vh;
+      overflow: auto; padding: 14px; border-radius: 4px; position: relative;
     }
-
-    .footer a {
-      color: #551a8b;
-      text-decoration: underline;
+    .close-modal {
+      background: #cc0000; color: #fff; border: none; padding: 4px 10px; float: right; margin-bottom: 8px;
     }
-
-    .footer span {
-      margin: 0 4px;
-      color: #333333;
-    }
+    .footer { border-top: 1px solid #999999; padding: 10px; font-size: 12px; margin-top: auto; }
+    .footer a { color: #551a8b; text-decoration: underline; }
   </style>
 </head>
 <body>
 
   <div class="page-wrapper">
-    <!-- Header -->
     <header class="header">
       <div class="brand-area">
         <div class="logo-placeholder">Your Logo</div>
@@ -257,160 +97,252 @@
         </div>
       </div>
       <div class="header-sub">
-        <a href="#" class="help-link">Help [on]</a>
         <div class="portal-subtitle">Portal for Visa Holders</div>
       </div>
     </header>
 
-    <!-- Main Form -->
-    <div class="section-bar">Visa holder enquiry</div>
+    <!-- SECTION 1: LOGIN FORM -->
+    <div id="loginSection">
+      <div class="section-bar">Visa holder enquiry</div>
+      <main class="form-container">
+        <p style="margin-bottom: 12px; line-height: 1.4;">
+          Enter your Passport Number and Date of Birth to access the application portal.<br>
+          Fields marked <span class="required-star">*</span> must be completed.
+        </p>
 
-    <main class="form-container">
-      <p class="intro-text">
-        Please complete the following details to view your visa entitlements.<br>
-        Fields marked <span class="required-star">*</span> must be completed.
-      </p>
-
-      <form id="enquiryForm">
-        <!-- Document Type -->
-        <div class="form-group">
-          <label for="docType">Document type <span class="required-star">*</span></label>
-          <div class="input-row">
-            <select id="docType" style="max-width: 220px;" required>
+        <form id="loginForm">
+          <div class="form-group">
+            <label for="docType">Document type <span class="required-star">*</span></label>
+            <select id="docType" required>
               <option value="passport">Passport</option>
               <option value="immi">Travel Document</option>
             </select>
-            <span class="help-icon" title="Select your document type">?</span>
+          </div>
+
+          <div class="form-group">
+            <label for="docNumber">Passport / Document number <span class="required-star">*</span></label>
+            <input type="text" id="docNumber" placeholder="Enter your passport number" required>
+          </div>
+
+          <div class="form-group">
+            <label for="dob">Date of birth <span class="required-star">*</span></label>
+            <input type="date" id="dob" required>
+          </div>
+
+          <div class="checkbox-group">
+            <input type="checkbox" id="agreeTerms" required>
+            <label for="agreeTerms" style="margin: 0;">
+              <span class="required-star">*</span> I have read and agree to the terms and conditions
+            </label>
+          </div>
+
+          <div class="button-row">
+            <button type="reset">Clear</button>
+            <button type="submit" class="primary-btn">Submit</button>
+          </div>
+        </form>
+        <p id="loginError" style="color: #cc0000; margin-top: 10px; font-weight: bold;"></p>
+      </main>
+    </div>
+
+    <!-- SECTION 2: APPLICANTS LIST (লগইন করার পর দেখাবে) -->
+    <div id="dashboardSection" style="display: none;">
+      <div class="section-bar">
+        <span>Applicant List</span>
+        <button onclick="logout()" style="padding: 2px 8px; font-size: 11px;">Logout</button>
+      </div>
+      <main class="form-container">
+        <table class="list-table">
+          <thead>
+            <tr>
+              <th>SL</th>
+              <th>Photo</th>
+              <th>Name</th>
+              <th>Application Status</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="applicantTableBody"></tbody>
+        </table>
+      </main>
+    </div>
+
+    <!-- SECTION 3: INDIVIDUAL DETAILS VIEW (View Details ক্লিক করলে দেখাবে) -->
+    <div id="detailsSection" style="display: none;">
+      <div class="section-bar">
+        <span>Applicant Details</span>
+        <button onclick="backToList()" style="padding: 2px 8px; font-size: 11px;">&larr; Back to List</button>
+      </div>
+      <main class="form-container">
+        <div id="applicantHeaderInfo" style="display: flex; align-items: center; gap: 12px; margin-bottom: 12px;"></div>
+        
+        <div class="details-card">
+          <!-- ১. নমিনি অ্যাপ্লিকেশন স্ট্যাটাস -->
+          <div class="detail-item">
+            <h4>1. Nominee Application Status</h4>
+            <p>Status: <strong id="detNomineeStatus"></strong></p>
+            <button class="doc-btn" id="btnNomineeDoc">View Document</button>
+          </div>
+
+          <!-- ২. বায়োমেট্রিক স্ট্যাটাস -->
+          <div class="detail-item">
+            <h4>2. Biometric Status</h4>
+            <p>Status: <strong id="detBiometricStatus"></strong></p>
+            <button class="doc-btn" id="btnBiometricDoc">View Document</button>
+          </div>
+
+          <!-- ৩. ভিসা স্ট্যাটাস -->
+          <div class="detail-item">
+            <h4>3. Visa Status</h4>
+            <p>Status: <strong id="detVisaStatus"></strong></p>
+            <button class="doc-btn" id="btnVisaDoc">View Document</button>
           </div>
         </div>
+      </main>
+    </div>
 
-        <!-- Reference Type -->
-        <div class="form-group">
-          <label for="refType">Reference type <span class="required-star">*</span></label>
-          <select id="refType" style="max-width: 250px;" required>
-            <option value="">Please choose a reference type</option>
-            <option value="trn">Transaction Reference Number (TRN)</option>
-            <option value="grant">Visa Grant Number</option>
-            <option value="evidence">Visa Evidence Number</option>
-          </select>
-        </div>
+    <footer class="footer">
+      <a href="#">Accessibility</a> | <a href="#">Online Security</a> | <a href="#">Privacy</a>
+    </footer>
+  </div>
 
-        <!-- Reference Number -->
-        <div class="form-group">
-          <label for="refNumber">Reference number <span class="required-star">*</span></label>
-          <input type="text" id="refNumber" placeholder="Enter reference number" required>
-        </div>
-
-        <!-- Date of Birth -->
-        <div class="form-group">
-          <label for="dob">Date of birth <span class="required-star">*</span></label>
-          <div class="input-row">
-            <input type="date" id="dob" class="date-input" required>
-            <span class="help-icon" title="Enter your date of birth">?</span>
-          </div>
-        </div>
-
-        <!-- Document Number -->
-        <div class="form-group">
-          <label for="docNumber">Document number <span class="required-star">*</span></label>
-          <input type="text" id="docNumber" required>
-          <div class="below-icon">
-            <span class="help-icon" title="Enter your document number">?</span>
-          </div>
-        </div>
-
-        <!-- Country of Document -->
-        <div class="form-group">
-          <label for="country">Country of document <span class="required-star">*</span></label>
-          <select id="country" required>
-            <option value="">Country</option>
-            <option value="BD">Bangladesh</option>
-            <option value="IN">India</option>
-            <option value="UK">United Kingdom</option>
-            <option value="US">United States</option>
-          </select>
-          <div class="below-icon">
-            <span class="help-icon" title="Select issuing country">?</span>
-          </div>
-        </div>
-
-        <!-- Terms & Conditions -->
-        <a href="#" class="terms-link">View Terms and Conditions</a>
-
-        <div class="checkbox-group">
-          <input type="checkbox" id="agreeTerms" required>
-          <label for="agreeTerms" style="margin: 0;">
-            <span class="required-star">*</span> I have read and agree to the terms and conditions
-          </label>
-        </div>
-
-        <!-- Action Buttons -->
-        <div class="button-row">
-          <button type="reset" id="clearBtn">Clear</button>
-          <button type="submit">Submit</button>
-        </div>
-      </form>
-
-      <!-- Result Display Box -->
-      <div id="resultBox"></div>
-
-      <!-- Footer Links -->
-      <footer class="footer">
-        <a href="#">Accessibility</a> <span>|</span>
-        <a href="#">Online Security</a><br>
-        <span>|</span> <a href="#">Privacy</a> <span>|</span>
-        <a href="#">Copyright &amp; Disclaimer</a><br>
-        <span>|</span> <a href="#">Change Password</a>
-      </footer>
-    </main>
+  <!-- ডকুমেন্ট দেখার পপ-আপ মডাল -->
+  <div class="modal-overlay" id="docModal">
+    <div class="modal-content">
+      <button class="close-modal" onclick="closeModal()">Close X</button>
+      <div style="clear: both;"></div>
+      <div id="docViewerContainer" style="text-align: center; margin-top: 8px;"></div>
+    </div>
   </div>
 
   <script>
-    const form = document.getElementById('enquiryForm');
-    const resultBox = document.getElementById('resultBox');
-    const clearBtn = document.getElementById('clearBtn');
+    let allApplicants = [];
 
-    clearBtn.addEventListener('click', () => {
-      resultBox.style.display = 'none';
-      resultBox.innerHTML = '';
-    });
-
-    form.addEventListener('submit', async function(e) {
+    // লগইন সাবমিট
+    document.getElementById('loginForm').addEventListener('submit', async function(e) {
       e.preventDefault();
-      resultBox.style.display = 'block';
-      resultBox.innerHTML = 'Checking visa details...';
+      const loginError = document.getElementById('loginError');
+      loginError.textContent = 'Verifying...';
 
-            const payload = {
-        docType: document.getElementById('docType').value,
-        refType: document.getElementById('refType').value,
-        refNumber: document.getElementById('refNumber').value.trim(),
-        dob: document.getElementById('dob').value,
-        docNumber: document.getElementById('docNumber').value.trim(),
-        country: document.getElementById('country').value
-      };
+      const docNumber = document.getElementById('docNumber').value.trim();
+      const dob = document.getElementById('dob').value;
 
-      try {
-        const response = await fetch('/api/check-visa', {
+            try {
+        const res = await fetch('/api/login', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(payload)
+          body: JSON.stringify({ docNumber, dob })
         });
-        const result = await response.json();
+        const data = await res.json();
 
-        if (result.success) {
-          const cleanDate = result.data.expiry_date ? result.data.expiry_date.split('T')[0] : 'N/A';
-          resultBox.innerHTML = '<h3 style="color: #072243; margin-bottom: 6px;">Visa Entitlement Details</h3>' +
-            '<p><strong>Status:</strong> ' + result.data.visa_status + '</p>' +
-            '<p><strong>Visa Subclass:</strong> ' + result.data.visa_subclass + '</p>' +
-            '<p><strong>Expiry Date:</strong> ' + cleanDate + '</p>';
+        if (data.success) {
+          loginError.textContent = '';
+          loadDashboard();
         } else {
-          resultBox.innerHTML = '<p style="color: #cc0000;">' + result.message + '</p>';
+          loginError.textContent = data.message;
         }
       } catch (err) {
-        resultBox.innerHTML = '<p style="color: #cc0000;">Server connection failed. Please try again.</p>';
+        loginError.textContent = 'Server error. Try again.';
       }
     });
+
+    // লিস্ট লোড করা
+    async function loadDashboard() {
+      document.getElementById('loginSection').style.display = 'none';
+      document.getElementById('detailsSection').style.display = 'none';
+      document.getElementById('dashboardSection').style.display = 'block';
+
+      const tbody = document.getElementById('applicantTableBody');
+      tbody.innerHTML = '<tr><td colspan="5">Loading list...</td></tr>';
+
+      const res = await fetch('/api/applicants');
+      const result = await res.json();
+
+      if (result.success) {
+        allApplicants = result.data;
+        tbody.innerHTML = '';
+        allApplicants.forEach((person, index) => {
+          const photoSrc = person.photo || 'https://placeholder.com';
+          tbody.innerHTML += '<tr>' +
+            '<td>' + (index + 1) + '</td>' +
+            '<td><img src="' + photoSrc + '" class="applicant-photo" alt="Photo"></td>' +
+            '<td><strong>' + person.full_name + '</strong></td>' +
+            '<td><span class="status-badge">' + person.overall_status + '</span></td>' +
+            '<td><button class="primary-btn" style="padding: 4px 8px; font-size: 11px;" onclick="viewDetails(' + person.id + ')">View Details</button></td>' +
+          '</tr>';
+        });
+      }
+    }
+
+    // View Details ক্লিক করলে ৩টি স্ট্যাটাস ও ডকুমেন্ট বাটন দেখানো
+    function viewDetails(id) {
+      const person = allApplicants.find(p => p.id === id);
+      if (!person) return;
+
+      document.getElementById('dashboardSection').style.display = 'none';
+      document.getElementById('detailsSection').style.display = 'block';
+
+      const photoSrc = person.photo || 'https://placeholder.com';
+      document.getElementById('applicantHeaderInfo').innerHTML =
+        '<img src="' + photoSrc + '" style="width:65px; height:65px; object-fit:cover; border-radius:4px; border:1px solid #072243;">' +
+        '<div>' +
+          '<h3 style="color:#072243; font-size:16px;">' + person.full_name + '</h3>' +
+          '<p style="font-size:12px; color:#444;">Passport: <strong>' + person.passport_number + '</strong></p>' +
+        '</div>';
+
+      document.getElementById('detNomineeStatus').textContent = person.nominee_status || 'Pending';
+      document.getElementById('detBiometricStatus').textContent = person.biometric_status || 'Pending';
+      document.getElementById('detVisaStatus').textContent = person.visa_status || 'Pending';
+
+      document.getElementById('btnNomineeDoc').onclick = () => openDocument(person.id, 'nominee');
+      document.getElementById('btnBiometricDoc').onclick = () => openDocument(person.id, 'biometric');
+      document.getElementById('btnVisaDoc').onclick = () => openDocument(person.id, 'visa');
+    }
+
+    // ডকুমেন্ট ওপেন করা (ছবি বা PDF)
+    async function openDocument(id, type) {
+      const modal = document.getElementById('docModal');
+      const container = document.getElementById('docViewerContainer');
+      modal.style.display = 'flex';
+      container.innerHTML = 'Loading document...';
+
+      try {
+        const res = await fetch('/api/applicant/' + id + '/doc/' + type);
+        const data = await res.json();
+
+        if (data.success && data.docData) {
+          if (data.docData.startsWith('data:application/pdf')) {
+            container.innerHTML = '<iframe src="' + data.docData + '" style="width:100%; height:70vh;" frameborder="0"></iframe>' +
+              '<br><a href="' + data.docData + '" download="' + type + '_document.pdf" style="display:inline-block; margin-top:8px; color:#072243; font-weight:bold;">Download PDF</a>';
+          } else {
+            container.innerHTML = '<img src="' + data.docData + '" style="max-width:100%; height:auto;">';
+          }
+        } else {
+          container.innerHTML = '<p style="color:#cc0000; padding:20px;">' + (data.message || 'Document not available.') + '</p>';
+        }
+      } catch (err) {
+        container.innerHTML = 'Error loading document.';
+      }
+    }
+
+    function closeModal() {
+      document.getElementById('docModal').style.display = 'none';
+      document.getElementById('docViewerContainer').innerHTML = '';
+    }
+
+    function backToList() {
+      document.getElementById('detailsSection').style.display = 'none';
+      document.getElementById('dashboardSection').style.display = 'block';
+    }
+
+    function logout() {
+      document.getElementById('dashboardSection').style.display = 'none';
+      document.getElementById('detailsSection').style.display = 'none';
+      document.getElementById('loginSection').style.display = 'block';
+      document.getElementById('loginForm').reset();
+    }
   </script>
 
 </body>
 </html>
+
