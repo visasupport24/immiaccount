@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Panel - Visa Portal</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: Arial, sans-serif; }
+    body { background: #e9ecef; padding: 15px; display: flex; justify-content: center; }
+    .container { width: 100%; max-width: 550px; background: #fff; padding: 18px; border-radius: 6px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+    h2 { background: #072243; color: #fff; padding: 10px; font-size: 16px; border-radius: 4px; margin-bottom: 15px; }
+    .group { margin-bottom: 12px; }
+    label { display: block; font-size: 13px; font-weight: bold; margin-bottom: 4px; color: #333; }
+    input[type="text"], input[type="password"], input[type="date"], input[type="file"] {
+      width: 100%; padding: 7px; border: 1px solid #aaa; border-radius: 4px; font-size: 13px;
+    }
+    .box { border: 1px solid #cbd5e1; padding: 10px; border-radius: 4px; background: #f8fafc; margin-bottom: 12px; }
+    button {
+      width: 100%; padding: 10px; background: #072243; color: #fff; border: none;
+      font-size: 14px; font-weight: bold; border-radius: 4px; cursor: pointer;
+    }
+    button:hover { background: #0d3666; }
+    .list-item {
+      display: flex; justify-content: space-between; align-items: center;
+      border-bottom: 1px solid #ddd; padding: 8px 0; font-size: 13px;
+    }
+    .del-btn { width: auto; background: #cc0000; padding: 4px 8px; font-size: 11px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>Admin Panel - Add Applicant &amp; Documents</h2>
+
+    <form id="adminForm">
+      <div class="group">
+        <label>Admin Password *</label>
+        <input type="password" id="adminPass" placeholder="Enter admin password (default: admin123)" required>
+      </div>
+
+      <div class="box">
+        <div class="group">
+          <label>Applicant Full Name *</label>
+          <input type="text" id="fullName" required>
+        </div>
+        <div class="group">
+          <label>Passport Number * (Login ID)</label>
+          <input type="text" id="passportNumber" required>
+        </div>
+        <div class="group">
+          <label>Date of Birth * (Login Password)</label>
+          <input type="date" id="dob" required>
+        </div>
+        <div class="group">
+          <label>Applicant Photo (JPG/PNG)</label>
+          <input type="file" id="photoFile" accept="image/*">
+        </div>
+        <div class="group">
+          <label>Main List Application Status *</label>
+          <input type="text" id="overallStatus" placeholder="e.g. Processing / Approved" required>
+        </div>
+      </div>
+
+      <!-- ১. নমিনি -->
+      <div class="box">
+        <div class="group">
+          <label>1. Nominee Application Status *</label>
+          <input type="text" id="nomineeStatus" placeholder="e.g. Approved / Under Review" required>
+        </div>
+        <div class="group">
+          <label>Upload Nominee Document (Image or PDF)</label>
+          <input type="file" id="nomineeFile" accept="image/*,application/pdf">
+        </div>
+      </div>
+
+      <!-- ২. বায়োমেট্রিক -->
+      <div class="box">
+        <div class="group">
+          <label>2. Biometric Status *</label>
+          <input type="text" id="biometricStatus" placeholder="e.g. Completed / Pending" required>
+        </div>
+        <div class="group">
+          <label>Upload Biometric Document (Image or PDF)</label>
+          <input type="file" id="biometricFile" accept="image/*,application/pdf">
+        </div>
+      </div>
+
+      <!-- ৩. ভিসা -->
+      <div class="box">
+        <div class="group">
+          <label>3. Visa Status *</label>
+          <input type="text" id="visaStatus" placeholder="e.g. Granted / In Process" required>
+        </div>
+        <div class="group">
+          <label>Upload Visa Document (Image or PDF)</label>
+          <input type="file" id="visaFile" accept="image/*,application/pdf">
+        </div>
+      </div>
+
+      <button type="submit" id="submitBtn">Save Applicant Data</button>
+    </form>
+
+    <p id="msg" style="margin-top: 10px; font-weight: bold; text-align: center;"></p>
+
+    <hr style="margin: 20px 0;">
+    <h3 style="font-size: 14px; margin-bottom: 10px; color: #072243;">Existing Applicants</h3>
+    <div id="existingList">Loading...</div>
+  </div>
+
+  <script>
+    function fileToBase64(file) {
+      return new Promise((resolve, reject) => {
+        if (!file) return resolve(null);
+        const reader = new FileReader();
+        reader.readAsDataURL(file);
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = error => reject(error);
+      });
+    }
+
+    document.getElementById('adminForm').addEventListener('submit', async function(e) {
+      e.preventDefault();
+      const btn = document.getElementById('submitBtn');
+      const msg = document.getElementById('msg');
+      btn.disabled = true;
+      btn.textContent = 'Uploading & Saving... Please wait';
+      msg.textContent = '';
+
+      try {
+        const photo = await fileToBase64(document.getElementById('photoFile').files[0]);
+        const nomineeDoc = await fileToBase64(document.getElementById('nomineeFile').files[0]);
+        const biometricDoc = await fileToBase64(document.getElementById('biometricFile').files[0]);
+        const visaDoc = await fileToBase64(document.getElementById('visaFile').files[0]);
+
+        const payload = {
+          adminPass: document.getElementById('adminPass').value,
+          fullName: document.getElementById('fullName').value.trim(),
+          passportNumber: document.getElementById('passportNumber').value.trim(),
+          dob: document.getElementById('dob').value,
+          photo: photo,
+          overallStatus: document.getElementById('overallStatus').value.trim(),
+          nomineeStatus: document.getElementById('nomineeStatus').value.trim(),
+          nomineeDoc: nomineeDoc,
+          biometricStatus: document.getElementById('biometricStatus').value.trim(),
+          biometricDoc: biometricDoc,
+          visaStatus: document.getElementById('visaStatus').value.trim(),
+          visaDoc: visaDoc
+        };
+
+        const res = await fetch('/api/admin/add', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+
+        if (data.success) {
+          msg.style.color = 'green';
+          msg.textContent = data.message;
+          const savedPass = document.getElementById('adminPass').value;
+          document.getElementById('adminForm').reset();
+          document.getElementById('adminPass').value = savedPass;
+          loadExisting();
+        } else {
+          msg.style.color = 'red';
+          msg.textContent = data.message;
+        }
+      } catch (err) {
+        msg.style.color = 'red';
+        msg.textContent = 'Error uploading files. Keep file sizes under 3MB.';
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Save Applicant Data';
+      }
+    });
+
+    async function loadExisting() {
+      const res = await fetch('/api/applicants');
+      const data = await res.json();
+      const container = document.getElementById('existingList');
+      if (data.success) {
+        container.innerHTML = '';
+        data.data.forEach((p, idx) => {
+          container.innerHTML += '<div class="list-item">' +
+            '<span><strong>' + (idx + 1) + '. ' + p.full_name + '</strong> (' + p.passport_number + ')</span>' +
+            '<button class="del-btn" onclick="deleteApplicant(' + p.id + ')">Delete</button>' +
+          '</div>';
+        });
+      }
+    }
+
+    async function deleteApplicant(id) {
+      const adminPass = document.getElementById('adminPass').value;
+      if (!adminPass) return alert('Please enter Admin Password at the top first!');
+      if (!confirm('Are you sure you want to delete this record?')) return;
+
+      const res = await fetch('/api/admin/delete/' + id, {
+        method: 'DELETE',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ adminPass: adminPass })
+      });
+      const data = await res.json();
+      if (data.success) loadExisting();
+      else alert(data.message);
+    }
+
+    loadExisting();
+  </script>
+</body>
+</html>
