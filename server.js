@@ -1,6 +1,5 @@
 const express = require('express');
 const mysql = require('mysql2/promise');
-const fs = require('fs');
 const path = require('path');
 require('dotenv').config();
 
@@ -12,7 +11,7 @@ app.get('/', (req, res) => {
   res.sendFile(path.join(__dirname, 'index.html'));
 });
 
-// Aiven MySQL কানেকশন সেটআপ
+// Aiven MySQL কানেকশন (ca.pem ফাইল ছাড়াই SSL কানেকশন)
 const pool = mysql.createPool({
   host: process.env.DB_HOST,
   port: process.env.DB_PORT,
@@ -20,7 +19,7 @@ const pool = mysql.createPool({
   password: process.env.DB_PASSWORD,
   database: process.env.DB_NAME,
   ssl: {
-    ca: fs.readFileSync(path.join(__dirname, 'ca.pem'))
+    rejectUnauthorized: false
   }
 });
 
