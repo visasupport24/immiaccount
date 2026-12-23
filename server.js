@@ -4,14 +4,20 @@ const path = require('path');
 require('dotenv').config();
 
 const app = express();
-app.use(express.json());
+// ছবি ও PDF আপলোডের জন্য 25MB পর্যন্ত লিমিট দেওয়া হলো
+app.use(express.json({ limit: '25mb' }));
+app.use(express.urlencoded({ extended: true, limit: '25mb' }));
 
-// মেইন ফোল্ডার থেকে index.html ফাইলটি দেখানোর রাউট
+// মেইন পেজ এবং অ্যাডমিন পেজের রাউট
 app.get('/', (req, res) => {
   res.sendFile(path.join(__dirname, 'index.html'));
 });
 
-// Aiven MySQL কানেকশন সেটআপ
+app.get('/admin', (req, res) => {
+  res.sendFile(path.join(__dirname, 'admin.html'));
+});
+
+// Aiven MySQL কানেকশন
 const pool = mysql.createPool({
   host: process.env.DB_HOST,
   port: process.env.DB_PORT,
@@ -23,59 +29,127 @@ const pool = mysql.createPool({
   }
 });
 
-// সার্ভার চালু হওয়ার সাথে সাথে অটোমেটিক টেবিল ও ডেমো ডেটা তৈরির ফাংশন
+// নতুন টেবিল তৈরি (applicants)
 async function initDatabase() {
   try {
     await pool.execute(`
-      CREATE TABLE IF NOT EXISTS visas (
+      CREATE TABLE IF NOT EXISTS applicants (
         id INT AUTO_INCREMENT PRIMARY KEY,
-        doc_type VARCHAR(50),
-        ref_type VARCHAR(50),
-        ref_number VARCHAR(100),
+        full_name VARCHAR(150),
+        passport_number VARCHAR(100),
         dob DATE,
-        doc_number VARCHAR(100),
-        country VARCHAR(10),
-        visa_status VARCHAR(50),
-        visa_subclass VARCHAR(100),
-        expiry_date DATE
+        photo LONGTEXT,
+        overall_status VARCHAR(100),
+        nominee_status VARCHAR(100),
+        nominee_doc LONGTEXT,
+        biometric_status VARCHAR(100),
+        biometric_doc LONGTEXT,
+        visa_status VARCHAR(100),
+        visa_doc LONGTEXT,
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
       )
     `);
-    console.log('Visas table is ready!');
-
-    // টেবিলে কোনো ডেটা না থাকলে একটি ডেমো ডেটা যোগ করবে
-    const [existing] = await pool.execute('SELECT COUNT(*) AS count FROM visas');
-    if (existing[0].count === 0) {
-      await pool.execute(
-        `INSERT INTO visas (doc_type, ref_type, ref_number, dob, doc_number, country, visa_status, visa_subclass, expiry_date)
-         VALUES ('passport', 'trn', 'TRN123456', '1995-05-15', 'A12345678', 'BD', 'In Effect (Active)', 'Student Visa (Subclass 500)', '2027-12-31')`
-      );
-      console.log('Demo visa record inserted!');
-    }
+    console.log('Applicants table is ready!');
   } catch (err) {
-    console.error('Database initialization error:', err);
+    console.error('Database init error:', err);
   }
 }
-
 initDatabase();
 
-// ভিসা চেক করার API
-app.post('/api/check-visa', async (req, res) => {
-  const { docType, refType, refNumber, dob, docNumber, country } = req.body;
-
+// ১. ইউজার লগইন ভেরিফিকেশন API (পাসপোর্ট নম্বর ও জন্মতারিখ দিয়ে)
+app.post('/api/login', async (req, res) => {
+  const { docNumber, dob } = req.body;
   try {
     const [rows] = await pool.execute(
-      'SELECT visa_status, visa_subclass, expiry_date FROM visas WHERE doc_type = ? AND ref_type = ? AND ref_number = ? AND dob = ? AND doc_number = ? AND country = ?',
-      [docType, refType, refNumber, dob, docNumber, country]
+      'SELECT id FROM applicants WHERE passport_number = ? AND dob = ?',
+      [docNumber, dob]
     );
-
     if (rows.length > 0) {
-      res.json({ success: true, data: rows[0] });
+      res.json({ success: true });
     } else {
-      res.json({ success: false, message: 'No matching visa record found.' });
+      res.json({ success: false, message: 'Invalid Passport Number or Date of Birth.' });
     }
   } catch (error) {
     console.error(error);
-    res.status(500).json({ success: false, message: 'Database connection error.' });
+    res.status(500).json({ success: false, message: 'Database error.' });
+  }
+});
+
+// ২. সব ব্যক্তির লিস্ট পাওয়ার API (ছবি, নাম ও স্ট্যাটাসসহ)
+app.get('/api/applicants', async (req, res) => {
+  try {
+    const [rows] = await pool.execute(
+      'SELECT id, full_name, passport_number, photo, overall_status, nominee_status, biometric_status, visa_status FROM applicants ORDER BY id ASC'
+    );
+    res.json({ success: true, data: rows });
+  } catch (error) {
+    res.status(500).json({ success: false, message: 'Failed to fetch list.' });
+  }
+});
+
+// ৩. নির্দিষ্ট ব্যক্তির ডকুমেন্ট দেখার API
+app.get('/api/applicant/:id/doc/:type', async (req, res) => {
+  const { id, type } = req.params;
+  const allowedColumns = {
+    nominee: 'nominee_doc',
+    biometric: 'biometric_doc',
+    visa: 'visa_doc'
+  };
+  const col = allowedColumns[type];
+  if (!col) return res.status(400).json({ success: false });
+
+  try {
+    const [rows] = await pool.execute(`SELECT ${col} AS docData FROM applicants WHERE id = ?`, [id]);
+    if (rows.length > 0 && rows[0].docData) {
+      res.json({ success: true, docData: rows[0].docData });
+    } else {
+      res.json({ success: false, message: 'No document uploaded yet.' });
+    }
+  } catch (error) {
+    res.status(500).json({ success: false, message: 'Error loading document.' });
+  }
+});
+
+// ৪. অ্যাডমিন থেকে নতুন তথ্য ও ডকুমেন্ট সেভ করার API
+app.post('/api/admin/add', async (req, res) => {
+  const {
+    adminPass, fullName, passportNumber, dob, photo,
+    overallStatus, nomineeStatus, nomineeDoc,
+    biometricStatus, biometricDoc, visaStatus, visaDoc
+  } = req.body;
+
+  // অ্যাডমিন পাসওয়ার্ড চেক (ডিফল্ট: admin123)
+  const validPass = process.env.ADMIN_PASSWORD || 'admin123';
+  if (adminPass !== validPass) {
+    return res.status(401).json({ success: false, message: 'Wrong Admin Password!' });
+  }
+
+  try {
+    await pool.execute(
+      `INSERT INTO applicants 
+      (full_name, passport_number, dob, photo, overall_status, nominee_status, nominee_doc, biometric_status, biometric_doc, visa_status, visa_doc) 
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      [fullName, passportNumber, dob, photo, overallStatus, nomineeStatus, nomineeDoc, biometricStatus, biometricDoc, visaStatus, visaDoc]
+    );
+    res.json({ success: true, message: 'Applicant added successfully!' });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ success: false, message: 'Failed to save data.' });
+  }
+});
+
+// ৫. অ্যাডমিন থেকে তথ্য ডিলিট করার API
+app.delete('/api/admin/delete/:id', async (req, res) => {
+  const { adminPass } = req.body;
+  const validPass = process.env.ADMIN_PASSWORD || 'admin123';
+  if (adminPass !== validPass) {
+    return res.status(401).json({ success: false, message: 'Wrong Admin Password!' });
+  }
+  try {
+    await pool.execute('DELETE FROM applicants WHERE id = ?', [req.params.id]);
+    res.json({ success: true });
+  } catch (error) {
+    res.status(500).json({ success: false });
   }
 });
 
