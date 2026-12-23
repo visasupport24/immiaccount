@@ -1,425 +1,416 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Support Team of Australia Government</title>
-    <!-- FontAwesome for Icons -->
-    <link rel="stylesheet" href="https://cloudflare.com">
-    <!-- Connecting External CSS File -->
-    <link rel="stylesheet" href="style.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Visa Holder Enquiry</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: Arial, Helvetica, sans-serif;
+    }
+
+    body {
+      background-color: #d9d9d9;
+      display: flex;
+      justify-content: center;
+    }
+
+    .page-wrapper {
+      width: 100%;
+      max-width: 480px;
+      background-color: #ffffff;
+      min-height: 100vh;
+      box-shadow: 0 0 8px rgba(0, 0, 0, 0.15);
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Header Section */
+    .header {
+      background-color: #072243;
+      color: #ffffff;
+      padding: 16px 14px 10px 14px;
+    }
+
+    .brand-area {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      border-bottom: 1px solid #3c5470;
+      padding-bottom: 12px;
+    }
+
+    .logo-placeholder {
+      width: 65px;
+      height: 55px;
+      border: 1px dashed #8da4be;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      text-align: center;
+      color: #cbd5e1;
+      flex-shrink: 0;
+    }
+
+    .brand-title h1 {
+      font-size: 17px;
+      font-weight: normal;
+      font-family: Georgia, "Times New Roman", serif;
+      letter-spacing: 0.3px;
+    }
+
+    .brand-title .divider-line {
+      height: 1px;
+      background-color: #ffffff;
+      margin: 6px 0;
+      opacity: 0.7;
+    }
+
+    .brand-title p {
+      font-size: 14px;
+      font-weight: bold;
+      font-family: Georgia, "Times New Roman", serif;
+    }
+
+    .header-sub {
+      text-align: right;
+      margin-top: 8px;
+    }
+
+    .help-link {
+      color: #ffffff;
+      font-size: 12px;
+      text-decoration: underline;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .portal-subtitle {
+      color: #b0c4de;
+      font-size: 15px;
+      margin-top: 4px;
+    }
+
+    /* Form Section */
+    .section-bar {
+      background-color: #072243;
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: bold;
+      padding: 6px 10px;
+      margin-top: 2px;
+    }
+
+    .form-container {
+      padding: 10px;
+      font-size: 13px;
+      color: #111111;
+    }
+
+    .intro-text {
+      margin-bottom: 12px;
+      line-height: 1.4;
+    }
+
+    .required-star {
+      color: #cc0000;
+      font-weight: bold;
+    }
+
+    .form-group {
+      margin-bottom: 12px;
+    }
+
+    .form-group label {
+      display: block;
+      margin-bottom: 4px;
+      font-weight: normal;
+    }
+
+    .input-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    select,
+    input[type="text"],
+    input[type="date"] {
+      width: 100%;
+      padding: 6px 8px;
+      border: 1px solid #888888;
+      border-radius: 2px;
+      font-size: 13px;
+      background-color: #f8f8f8;
+    }
+
+    .date-input {
+      max-width: 190px;
+      background-color: #ffffff;
+    }
+
+    .help-icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 16px;
+      height: 16px;
+      background-color: #0b3b6e;
+      color: #ffffff;
+      border-radius: 50%;
+      font-size: 11px;
+      font-weight: bold;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .below-icon {
+      margin-top: 4px;
+    }
+
+    .terms-link {
+      display: inline-block;
+      color: #003399;
+      text-decoration: underline;
+      margin: 6px 0 10px 0;
+    }
+
+    .checkbox-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+
+    .checkbox-group input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+    }
+
+    /* Buttons */
+    .button-row {
+      display: flex;
+      justify-content: space-between;
+      border-top: 1px solid #cccccc;
+      padding-top: 10px;
+      margin-bottom: 12px;
+    }
+
+    button {
+      padding: 5px 12px;
+      font-size: 13px;
+      border: 1px solid #767676;
+      background-color: #efefef;
+      border-radius: 2px;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background-color: #e2e2e2;
+    }
+
+    /* Result Box */
+    #resultBox {
+      padding: 12px;
+      margin-bottom: 14px;
+      border: 1px solid #072243;
+      background-color: #f0f4f8;
+      display: none;
+      line-height: 1.6;
+    }
+
+    /* Footer */
+    .footer {
+      border-top: 1px solid #999999;
+      padding: 10px;
+      font-size: 12px;
+      line-height: 1.6;
+    }
+
+    .footer a {
+      color: #551a8b;
+      text-decoration: underline;
+    }
+
+    .footer span {
+      margin: 0 4px;
+      color: #333333;
+    }
+  </style>
 </head>
 <body>
 
-    <!-- স্লাইডিং সাইড মেনু -->
-    <div class="menu-overlay" id="menuOverlay"></div>
-    <nav class="side-menu" id="sideMenu">
-        <div class="menu-header">
-            <div class="close-menu-btn" id="closeMenu">
-                <i class="fa-solid fa-xmark"></i> Menu
-            </div>
-            <div class="portfolio-tab">
-                <i class="fa-solid fa-chevron-left" style="margin-right:8px; font-size:11px;"></i> Home Affairs<br>Portfolio
-            </div>
+  <div class="page-wrapper">
+    <!-- Header -->
+    <header class="header">
+      <div class="brand-area">
+        <div class="logo-placeholder">Your Logo</div>
+        <div class="brand-title">
+          <h1>Organization Name</h1>
+          <div class="divider-line"></div>
+          <p>Department / Portal Title</p>
         </div>
-        <ul class="menu-links-list">
-            <li><a href="#">Home</a></li>
-            <li><a href="#">Entering and leaving Australia <i class="fa-solid fa-chevron-right"></i></a></li>
-            <li><a href="#">Visas <i class="fa-solid fa-chevron-right"></i></a></li>
-            <li><a href="#">Australian citizenship <i class="fa-solid fa-chevron-right"></i></a></li>
-            <li><a href="#">Change in your situation</a></li>
-            <li><a href="#">What we do</a></li>
-            <li><a href="#">Settling in Australia</a></li>
-            <li><a href="#">Help and support <i class="fa-solid fa-chevron-right"></i></a></li>
-            <li><a href="#">News and media</a></li>
-        </ul>
-    </nav>
-
-    <!-- ডাইনামিক লগইন ও রেজিস্ট্রেশন মডাল ফর্ম -->
-    <div class="modal-overlay" id="regModal">
-        <div class="modal-box">
-            <div class="modal-header">
-                <h3 id="modalTitle">ImmiAccount Login</h3>
-                <i class="fa-solid fa-xmark close-modal" id="closeModal"></i>
-            </div>
-            
-            <form id="immiForm">
-                <div class="input-group">
-                    <label for="username">Username or Email</label>
-                    <input type="text" id="username" placeholder="Enter username" required>
-                </div>
-                <div class="input-group">
-                    <label for="password">Password</label>
-                    <input type="password" id="password" placeholder="Enter password" required>
-                </div>
-                <div class="input-group" id="confirmPasswordGroup" style="display: none;">
-                    <label for="confirmPassword">Confirm Password</label>
-                    <input type="password" id="confirmPassword" placeholder="Confirm your password">
-                </div>
-                <button type="submit" class="submit-btn" id="submitBtn">Sign In</button>
-            </form>
-            
-            <div class="form-toggle-text" style="margin-top: 15px; font-size: 14px; text-align: center; color: #475569;">
-                <span id="togglePrompt">Don't have an account?</span> 
-                <a href="#" id="toggleFormLink" style="color: #005a9c; text-decoration: none; font-weight: 600;">Create Account</a>
-            </div>
-            
-            <div id="formMessage" style="margin-top: 15px; font-size: 14px; text-align: center; font-weight: 600;"></div>
-        </div>
-    </div>
-
-    <!-- পিডিএফ আপলোড করার পপ-আপ মডাল (খাতার স্কেচ অনুযায়ী) -->
-    <div class="modal-overlay" id="uploadModal">
-        <div class="modal-box">
-            <div class="modal-header">
-                <h3 id="uploadModalTitle">Application Form</h3>
-                <i class="fa-solid fa-xmark close-modal" id="closeUploadModal"></i>
-            </div>
-            <form id="pdfUploadForm">
-                <div class="input-group">
-                    <label for="pdfFile" id="uploadLabel">Upload Your Document (PDF)</label>
-                    <input type="file" id="pdfFile" accept="application/pdf" required style="padding: 5px;">
-                </div>
-                <button type="submit" class="submit-btn">Submit Application</button>
-            </form>
-            <div id="uploadMessage" style="margin-top: 15px; font-size: 14px; text-align: center; font-weight: 600; color: #00cc88;"></div>
-        </div>
-    </div>
-
-    <!-- হেডার এরিয়া -->
-    <header class="main-header">
-        <div class="menu-trigger" id="openMenu">
-            <i class="fa-solid fa-bars"></i>
-        </div>
-        
-        <div class="brand-container">
-            <div class="logo-box">
-                <svg class="logo-svg" viewBox="0 0 100 80" xmlns="http://w3.org">
-                    <circle cx="50" cy="45" r="12" fill="none" stroke="#ffffff" stroke-width="1.5"/>
-                    <polygon points="50,22 52,28 58,28 53,32 55,38 50,34 45,38 47,32 42,28 48,28" fill="#ffffff"/>
-                    <path d="M25,55 C15,50 12,30 22,20 C25,18 28,22 26,25 C24,28 20,38 28,45 C32,48 30,58 25,55 Z" fill="#ffffff"/>
-                    <path d="M75,55 C85,50 88,30 78,20 C75,18 72,22 74,25 C76,28 80,38 72,45 C68,48 70,58 75,55 Z" fill="#ffffff"/>
-                    <path d="M40,35 L60,35 L58,55 C58,60 50,65 50,65 C50,65 42,60 42,55 Z" fill="#ffffff" opacity="0.8"/>
-                </svg>
-            </div>
-            <div class="brand-text">
-                <span class="line1">Support team of Australia</span>
-                <span class="line2">Government</span>
-            </div>
-        </div>
-        
-        <div class="search-trigger">
-            <i class="fa-solid fa-magnifying-glass"></i>
-        </div>
+      </div>
+      <div class="header-sub">
+        <a href="#" class="help-link">Help [on]</a>
+        <div class="portal-subtitle">Portal for Visa Holders</div>
+      </div>
     </header>
 
-        <div class="sub-header-links">
-        <a href="#" id="immiBtn"><i class="fa-solid fa-user" style="margin-right: 5px;"></i> Immi Account</a>
-        <a href="#"><i class="fa-solid fa-id-card" style="margin-right: 5px;"></i> Visa Entitlement Verification online (VEVO)</a>
-    </div>
+    <!-- Main Form -->
+    <div class="section-bar">Visa holder enquiry</div>
 
-    <!-- পিডিএফ ফাইল আপলোড মডাল (খাতার স্কেচ অনুযায়ী) -->
-    <div class="modal-overlay" id="fileUploadModal">
-        <div class="modal-box">
-            <div class="modal-header">
-                <h3>Upload Document: <span id="uploadTypeTitle"></span></h3>
-                <i class="fa-solid fa-xmark close-modal" onclick="closeUploadModal()"></i>
-            </div>
-            <form id="uploadForm" class="upload-box-wrapper">
-                <label class="file-select-btn">
-                    <i class="fa-solid fa-file-pdf" style="font-size: 30px; color: #005a9c; margin-bottom: 8px; display:block;"></i>
-                    <span>Select PDF Document</span>
-                    <input type="file" id="pdfInput" accept="application/pdf" style="display: none;">
-                </label>
-                <button type="submit" class="submit-btn">Submit PDF</button>
-            </form>
-            <div id="uploadStatus" style="margin-top: 15px; font-size: 14px; text-align: center; font-weight: 600;"></div>
-        </div>
-    </div>
+    <main class="form-container">
+      <p class="intro-text">
+        Please complete the following details to view your visa entitlements.<br>
+        Fields marked <span class="required-star">*</span> must be completed.
+      </p>
 
-    <!-- প্রধান কন্টেন্ট এরিয়া -->
-    <main class="main-content">
-        
-        <!-- ক) ভিজিটর ভিউ: লগইন করার আগে সাধারণ ইউজাররা এটি দেখবে -->
-        <div id="visitorView">
-            <div class="link-list" id="dynamicLinksContainer">
-                <a href="#" class="list-item"><span>Entering and leaving Australia</span><i class="fa-solid fa-chevron-right"></i></a>
-                <a href="#" class="list-item"><span>Visas</span><i class="fa-solid fa-chevron-right"></i></a>
-                <a href="#" class="list-item"><span>Australia citizenship</span><i class="fa-solid fa-chevron-right"></i></a>
-                <a href="#" class="list-item"><span>What we do</span><i class="fa-solid fa-chevron-right"></i></a>
-                <a href="#" class="list-item"><span>Settling in Australia</span><i class="fa-solid fa-chevron-right"></i></a>
-                <a href="#" class="list-item"><span>Help and support</span><i class="fa-solid fa-chevron-right"></i></a>
-            </div>
+      <form id="enquiryForm">
+        <!-- Document Type -->
+        <div class="form-group">
+          <label for="docType">Document type <span class="required-star">*</span></label>
+          <div class="input-row">
+            <select id="docType" style="max-width: 220px;" required>
+              <option value="passport">Passport</option>
+              <option value="immi">Travel Document</option>
+            </select>
+            <span class="help-icon" title="Select your document type">?</span>
+          </div>
         </div>
 
-        <!-- খ) ড্যাশবোর্ড ভিউ: সফলভাবে লগইন করার পর খাতার ডিজাইন অনুযায়ী এটি ওপেন হবে -->
-        <div id="dashboardView" style="display: none;">
-            <div class="user-info-display">
-                Logged in as: <span id="userDisplayName"></span>
-            </div>
-            
-            <div class="link-list">
-                <!-- ১. অ্যাপ্লাই অপশনসমূহ (ক্লিক করলে ফাইল আপলোড অপশন খুলবে) -->
-                <a href="#" class="list-item" onclick="openFileUpload('Apply for Nominee')">
-                    <span>(1) Apply for nominee</span>
-                    <i class="fa-solid fa-cloud-arrow-up"></i>
-                </a>
-                <a href="#" class="list-item" onclick="openFileUpload('Apply for Visa')">
-                    <span>(2) Apply for visa</span>
-                    <i class="fa-solid fa-cloud-arrow-up"></i>
-                </a>
-                
-                <!-- ২. ভিসা এনটাইটেলমেন্ট ড্রপডাউন বাটন -->
-                <div class="dropdown-container" style="margin-top: 20px;">
-                    <button onclick="toggleVisaDropdown()" style="width:100%;">Visa Entitlement <i class="fa-solid fa-chevron-down" style="margin-left: 8px;"></i></button>
-                    <ul class="dropdown-menu" id="visaDropdownMenu">
-                        <li><button onclick="alert('Checking Nominee Status...')">Check Nominee status</button></li>
-                        <li><button onclick="alert('Checking Visa Status...')">Check Visa status</button></li>
-                    </ul>
-                </div>
-            </div>
+        <!-- Reference Type -->
+        <div class="form-group">
+          <label for="refType">Reference type <span class="required-star">*</span></label>
+          <select id="refType" style="max-width: 250px;" required>
+            <option value="">Please choose a reference type</option>
+            <option value="trn">Transaction Reference Number (TRN)</option>
+            <option value="grant">Visa Grant Number</option>
+            <option value="evidence">Visa Evidence Number</option>
+          </select>
         </div>
 
+        <!-- Reference Number -->
+        <div class="form-group">
+          <label for="refNumber">Reference number <span class="required-star">*</span></label>
+          <input type="text" id="refNumber" placeholder="Enter reference number" required>
+        </div>
+
+        <!-- Date of Birth -->
+        <div class="form-group">
+          <label for="dob">Date of birth <span class="required-star">*</span></label>
+          <div class="input-row">
+            <input type="date" id="dob" class="date-input" required>
+            <span class="help-icon" title="Enter your date of birth">?</span>
+          </div>
+        </div>
+
+        <!-- Document Number -->
+        <div class="form-group">
+          <label for="docNumber">Document number <span class="required-star">*</span></label>
+          <input type="text" id="docNumber" required>
+          <div class="below-icon">
+            <span class="help-icon" title="Enter your document number">?</span>
+          </div>
+        </div>
+
+        <!-- Country of Document -->
+        <div class="form-group">
+          <label for="country">Country of document <span class="required-star">*</span></label>
+          <select id="country" required>
+            <option value="">Country</option>
+            <option value="BD">Bangladesh</option>
+            <option value="IN">India</option>
+            <option value="UK">United Kingdom</option>
+            <option value="US">United States</option>
+          </select>
+          <div class="below-icon">
+            <span class="help-icon" title="Select issuing country">?</span>
+          </div>
+        </div>
+
+        <!-- Terms & Conditions -->
+        <a href="#" class="terms-link">View Terms and Conditions</a>
+
+        <div class="checkbox-group">
+          <input type="checkbox" id="agreeTerms" required>
+          <label for="agreeTerms" style="margin: 0;">
+            <span class="required-star">*</span> I have read and agree to the terms and conditions
+          </label>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="button-row">
+          <button type="reset" id="clearBtn">Clear</button>
+          <button type="submit">Submit</button>
+        </div>
+      </form>
+
+      <!-- Result Display Box -->
+      <div id="resultBox"></div>
+
+      <!-- Footer Links -->
+      <footer class="footer">
+        <a href="#">Accessibility</a> <span>|</span>
+        <a href="#">Online Security</a><br>
+        <span>|</span> <a href="#">Privacy</a> <span>|</span>
+        <a href="#">Copyright &amp; Disclaimer</a><br>
+        <span>|</span> <a href="#">Change Password</a>
+      </footer>
     </main>
+  </div>
 
+  <script>
+    const form = document.getElementById('enquiryForm');
+    const resultBox = document.getElementById('resultBox');
+    const clearBtn = document.getElementById('clearBtn');
 
-    <footer>
-        <div class="footer-logo-area">
-            <svg class="logo-svg" viewBox="0 0 100 80" xmlns="http://w3.org" style="height: 45px; width: auto;">
-                <circle cx="50" cy="45" r="12" fill="none" stroke="#ffffff" stroke-width="1.5"/>
-                <polygon points="50,22 52,28 58,28 53,32 55,38 50,34 45,38 47,32 42,28 48,28" fill="#ffffff"/>
-                <path d="M25,55 C15,50 12,30 22,20 C25,18 28,22 26,25 C24,28 20,38 28,45 C32,48 30,58 25,55 Z" fill="#ffffff"/>
-                <path d="M75,55 C85,50 88,30 78,20 C75,18 72,22 74,25 C76,28 80,38 72,45 C68,48 70,58 75,55 Z" fill="#ffffff"/>
-                <path d="M40,35 L60,35 L58,55 C58,60 50,65 50,65 C50,65 42,60 42,55 Z" fill="#ffffff" opacity="0.8"/>
-            </svg>
-            <h2>Australian Government</h2>
-        </div>
-        
-        <div class="footer-links">
-            <a href="#">Condition of use</a>
-            <a href="#">Web privacy statement</a>
-            <a href="#">Accessibility of this website</a>
-            <a href="#">Access to information</a>
-            <a href="#">Copyright and disclaimer</a>
-        </div>
-    </footer>
-
-    <script>
-    // ১. সাইড মেনু কন্ট্রোল
-    const openMenuBtn = document.getElementById('openMenu');
-    const closeMenuBtn = document.getElementById('closeMenu');
-    const sideMenu = document.getElementById('sideMenu');
-    const menuOverlay = document.getElementById('menuOverlay');
-
-    openMenuBtn.addEventListener('click', () => {
-        sideMenu.classList.add('open');
-        menuOverlay.classList.add('show');
+    clearBtn.addEventListener('click', () => {
+      resultBox.style.display = 'none';
+      resultBox.innerHTML = '';
     });
 
-    const closeMenu = () => {
-        sideMenu.classList.remove('open');
-        menuOverlay.classList.remove('show');
-    };
+    form.addEventListener('submit', async function(e) {
+      e.preventDefault();
+      resultBox.style.display = 'block';
+      resultBox.innerHTML = 'Checking visa details...';
 
-    closeMenuBtn.addEventListener('click', closeMenu);
-    menuOverlay.addEventListener('click', closeMenu);
+            const payload = {
+        docType: document.getElementById('docType').value,
+        refType: document.getElementById('refType').value,
+        refNumber: document.getElementById('refNumber').value.trim(),
+        dob: document.getElementById('dob').value,
+        docNumber: document.getElementById('docNumber').value.trim(),
+        country: document.getElementById('country').value
+      };
 
-    // ২. ইমি অ্যাকাউন্ট পপ-আপ এবং মোড সুইচিং লজিক
-    const immiBtn = document.getElementById('immiBtn');
-    const regModal = document.getElementById('regModal');
-    const closeModal = document.getElementById('closeModal');
-    const immiForm = document.getElementById('immiForm');
-    const formMessage = document.getElementById('formMessage');
-    
-    const modalTitle = document.getElementById('modalTitle');
-    const confirmPasswordGroup = document.getElementById('confirmPasswordGroup');
-    const confirmPasswordInput = document.getElementById('confirmPassword');
-    const submitBtn = document.getElementById('submitBtn');
-    const togglePrompt = document.getElementById('togglePrompt');
-    const toggleFormLink = document.getElementById('toggleFormLink');
+      try {
+        const response = await fetch('/api/check-visa', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const result = await response.json();
 
-    let isLoginMode = true; 
-
-    immiBtn.addEventListener('click', (e) => {
-        e.preventDefault();
-        regModal.classList.add('active');
-    });
-
-    closeModal.addEventListener('click', () => {
-        regModal.classList.remove('active');
-        formMessage.innerText = '';
-        immiForm.reset();
-        resetToLoginMode();
-    });
-
-    toggleFormLink.addEventListener('click', (e) => {
-        e.preventDefault();
-        formMessage.innerText = '';
-        immiForm.reset();
-        
-        if (isLoginMode) {
-            isLoginMode = false;
-            modalTitle.innerText = "Create ImmiAccount";
-            confirmPasswordGroup.style.display = "flex";
-            confirmPasswordInput.setAttribute('required', 'required');
-            submitBtn.innerText = "Create Account";
-            togglePrompt.innerText = "Already have an account?";
-            toggleFormLink.innerText = "Sign In";
+        if (result.success) {
+          const cleanDate = result.data.expiry_date ? result.data.expiry_date.split('T')[0] : 'N/A';
+          resultBox.innerHTML = '<h3 style="color: #072243; margin-bottom: 6px;">Visa Entitlement Details</h3>' +
+            '<p><strong>Status:</strong> ' + result.data.visa_status + '</p>' +
+            '<p><strong>Visa Subclass:</strong> ' + result.data.visa_subclass + '</p>' +
+            '<p><strong>Expiry Date:</strong> ' + cleanDate + '</p>';
         } else {
-            resetToLoginMode();
+          resultBox.innerHTML = '<p style="color: #cc0000;">' + result.message + '</p>';
         }
+      } catch (err) {
+        resultBox.innerHTML = '<p style="color: #cc0000;">Server connection failed. Please try again.</p>';
+      }
     });
+  </script>
 
-    function resetToLoginMode() {
-        isLoginMode = true;
-        modalTitle.innerText = "ImmiAccount Login";
-        confirmPasswordGroup.style.display = "none";
-        confirmPasswordInput.removeAttribute('required');
-        submitBtn.innerText = "Sign In";
-        togglePrompt.innerText = "Don't have an account?";
-        toggleFormLink.innerText = "Create Account";
-    }
-
-    // ৩. ফর্ম সাবমিট হ্যান্ডলার (লগইন ও সাইনআপ) এবং ড্যাশবোর্ড সুইচ মেকানিজম
-    immiForm.addEventListener('submit', async (e) => {
-        e.preventDefault();
-        formMessage.innerText = '';
-        
-        const username = document.getElementById('username').value;
-        const password = document.getElementById('password').value;
-
-        if (!isLoginMode) {
-            // রেজিস্ট্রেশন প্রসেস
-            const confirmPassword = confirmPasswordInput.value;
-            if (password !== confirmPassword) {
-                formMessage.style.color = '#ff4d4d';
-                formMessage.innerText = "Passwords do not match!";
-                return;
-            }
-
-            try {
-                const response = await fetch('/api/register', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ username, password })
-                });
-                const result = await response.json();
-
-                if (result.success) {
-                    formMessage.style.color = '#00cc88';
-                    formMessage.innerText = "Account created successfully! Switching to Login...";
-                    setTimeout(() => {
-                        resetToLoginMode();
-                        formMessage.innerText = '';
-                    }, 2000);
-                } else {
-                    formMessage.style.color = '#ff4d4d';
-                    formMessage.innerText = result.message || "Registration failed!";
-                }
-            } catch (error) {
-                formMessage.style.color = '#ff4d4d';
-                formMessage.innerText = "Server error! Try again.";
-            }
-        } else {
-            // লগইন প্রসেস
-            try {
-                const response = await fetch('/api/login', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ username, password })
-                });
-                const result = await response.json();
-
-                if (result.success) {
-                    formMessage.style.color = '#00cc88';
-                    formMessage.innerText = "Logging in successfully...";
-                    
-                    setTimeout(() => {
-                        regModal.classList.remove('active');
-                        immiForm.reset();
-                        
-                        // ড্যাশবোর্ড স্টেট অ্যাক্টিভেট করা এবং ইউজারনেম বসানো
-                        document.getElementById('userDisplayName').innerText = username;
-                        document.getElementById('visitorView').style.display = 'none';
-                        document.getElementById('dashboardView').style.display = 'block';
-                    }, 1500);
-                } else {
-                    formMessage.style.color = '#ff4d4d';
-                    formMessage.innerText = result.message || "Invalid username or password!";
-                }
-            } catch (error) {
-                formMessage.style.color = '#ff4d4d';
-                formMessage.innerText = "Server error! Try again.";
-            }
-        }
-    });
-
-    // ৪. ড্যাশবোর্ডের ফাইল আপলোড ও মেনু পপ-আপ কন্ট্রোল
-    function openFileUpload(type) {
-        document.getElementById('uploadTypeTitle').innerText = type;
-        document.getElementById('fileUploadModal').classList.add('active');
-    }
-
-    function closeUploadModal() {
-        document.getElementById('fileUploadModal').classList.remove('active');
-        document.getElementById('pdfInput').value = '';
-        document.getElementById('uploadStatus').innerText = '';
-    }
-
-    function toggleVisaDropdown() {
-        const dropdown = document.getElementById('visaDropdownMenu');
-        dropdown.style.display = dropdown.style.display === 'block' ? 'none' : 'block';
-    }
-
-    // ৫. পিডিএফ ফাইল আপলোড প্রসেস লজিক
-    document.getElementById('uploadForm').addEventListener('submit', async (e) => {
-        e.preventDefault();
-        const fileInput = document.getElementById('pdfInput');
-        const statusText = document.getElementById('uploadStatus');
-        
-        if (fileInput.files.length === 0) {
-            statusText.style.color = '#ff4d4d';
-            statusText.innerText = "Please select a PDF file first.";
-            return;
-        }
-
-        statusText.style.color = '#ffffff';
-        statusText.innerText = "Uploading PDF document...";
-
-        setTimeout(() => {
-            statusText.style.color = '#00ffcc';
-            statusText.innerText = "PDF Document submitted successfully!";
-            setTimeout(() => {
-                closeUploadModal();
-            }, 1500);
-        }, 2000);
-    });
-
-    // ৬. ডাটাবেস থেকে ডাইনামিক লিঙ্ক ফেচিং
-    async function loadDatabaseContent() {
-        try {
-            const response = await fetch('/api/links'); 
-            if (response.ok) {
-                const data = await response.json();
-                const container = document.getElementById('dynamicLinksContainer');
-                
-                if(data && data.length > 0) {
-                    container.innerHTML = '';
-                    data.forEach(item => {
-                        container.innerHTML += `
-                            <a href="${item.url || '#'}" class="list-item">
-                                <span>${item.title}</span>
-                                <i class="fa-solid fa-chevron-right"></i>
-                            </a>
-                        `;
-                    });
-                }
-            }
-        } catch (error) {
-            console.log("Database fetch error, using default hardcoded links:", error);
-        }
-    }
-    window.addEventListener('DOMContentLoaded', loadDatabaseContent);
-</script>
 </body>
 </html>
