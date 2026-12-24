@@ -26,7 +26,7 @@ const pool = mysql.createPool({
   }
 });
 
-// টেবিল তৈরি ও নতুন কলাম অটো-আপডেট ফাংশন
+// টেবিল তৈরি ও কলাম চেক
 async function initDatabase() {
   try {
     await pool.execute(`
@@ -51,23 +51,7 @@ async function initDatabase() {
         created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
       )
     `);
-
-    // পুরনো টেবিল থাকলে নতুন কলামগুলো নিরাপদে যুক্ত করবে
-    const newColumns = [
-      "ADD COLUMN nationality VARCHAR(100)",
-      "ADD COLUMN ref_number VARCHAR(100)",
-      "ADD COLUMN visa_type VARCHAR(150)",
-      "ADD COLUMN entry_type VARCHAR(50)",
-      "ADD COLUMN expiry_date VARCHAR(50)"
-    ];
-    for (const col of newColumns) {
-      try {
-        await pool.execute(`ALTER TABLE applicants ${col}`);
-      } catch (e) {
-        // কলাম আগে থেকেই থাকলে ইগনোর করবে
-      }
-    }
-    console.log('Database & columns are ready!');
+    console.log('Database is ready!');
   } catch (err) {
     console.error('Database init error:', err);
   }
@@ -96,7 +80,7 @@ app.post('/api/login', async (req, res) => {
 app.get('/api/applicants', async (req, res) => {
   try {
     const [rows] = await pool.execute(
-      'SELECT id, full_name, passport_number, photo, overall_status FROM applicants ORDER BY id ASC'
+      'SELECT id, full_name, passport_number, dob, nationality, ref_number, visa_type, entry_type, expiry_date, photo, overall_status, nominee_status, biometric_status, visa_status FROM applicants ORDER BY id ASC'
     );
     res.json({ success: true, data: rows });
   } catch (error) {
@@ -181,7 +165,45 @@ app.post('/api/admin/add', async (req, res) => {
   }
 });
 
-// ৬. অ্যাডমিন থেকে তথ্য ডিলিট করার API
+// ৬. অ্যাডমিন থেকে পুরনো তথ্য এডিট/আপডেট করার API
+app.put('/api/admin/update/:id', async (req, res) => {
+  const { id } = req.params;
+  const {
+    adminPass, fullName, passportNumber, dob, nationality, refNumber,
+    visaType, entryType, expiryDate, photo, overallStatus,
+    nomineeStatus, nomineeDoc, biometricStatus, biometricDoc, visaStatus, visaDoc
+  } = req.body;
+
+  const validPass = process.env.ADMIN_PASSWORD || 'admin123';
+  if (adminPass !== validPass) {
+    return res.status(401).json({ success: false, message: 'Wrong Admin Password!' });
+  }
+
+  try {
+    // টেক্সট তথ্যগুলো আপডেট করা
+    await pool.execute(
+      `UPDATE applicants SET 
+        full_name=?, passport_number=?, dob=?, nationality=?, ref_number=?, 
+        visa_type=?, entry_type=?, expiry_date=?, overall_status=?, 
+        nominee_status=?, biometric_status=?, visa_status=? 
+       WHERE id=?`,
+      [fullName, passportNumber, dob, nationality, refNumber, visaType, entryType, expiryDate, overallStatus, nomineeStatus, biometricStatus, visaStatus, id]
+    );
+
+    // নতুন ছবি বা ডকুমেন্ট আপলোড করলে শুধু সেগুলোই আপডেট হবে, নাহলে আগেরটা থেকে যাবে
+    if (photo) await pool.execute('UPDATE applicants SET photo=? WHERE id=?', [photo, id]);
+    if (nomineeDoc) await pool.execute('UPDATE applicants SET nominee_doc=? WHERE id=?', [nomineeDoc, id]);
+    if (biometricDoc) await pool.execute('UPDATE applicants SET biometric_doc=? WHERE id=?', [biometricDoc, id]);
+    if (visaDoc) await pool.execute('UPDATE applicants SET visa_doc=? WHERE id=?', [visaDoc, id]);
+
+    res.json({ success: true, message: 'Applicant updated successfully!' });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ success: false, message: 'Failed to update data.' });
+  }
+});
+
+// ৭. অ্যাডমিন থেকে তথ্য ডিলিট করার API
 app.delete('/api/admin/delete/:id', async (req, res) => {
   const { adminPass } = req.body;
   const validPass = process.env.ADMIN_PASSWORD || 'admin123';
