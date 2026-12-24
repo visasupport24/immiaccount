@@ -216,6 +216,19 @@ app.put('/api/admin/update/:id', async (req, res) => {
   }
 
   try {
+        // কলামগুলো না থাকলে জোরপূর্বক তৈরি করে নেবে
+    const cols = [
+      "ADD COLUMN nominee_note TEXT",
+      "ADD COLUMN biometric_note TEXT",
+      "ADD COLUMN visa_note TEXT",
+      "ADD COLUMN others_status VARCHAR(100)",
+      "ADD COLUMN others_doc LONGTEXT",
+      "ADD COLUMN others_note TEXT"
+    ];
+    for (const c of cols) {
+      try { await pool.execute(`ALTER TABLE applicants ${c}`); } catch (e) {}
+    }
+
     await pool.execute(
       `UPDATE applicants SET 
         full_name=?, passport_number=?, dob=?, nationality=?, ref_number=?, 
