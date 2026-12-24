@@ -4,7 +4,6 @@ const path = require('path');
 require('dotenv').config();
 
 const app = express();
-// ছবি ও PDF আপলোডের জন্য 25MB পর্যন্ত লিমিট দেওয়া হলো
 app.use(express.json({ limit: '25mb' }));
 app.use(express.urlencoded({ extended: true, limit: '25mb' }));
 
@@ -29,7 +28,7 @@ const pool = mysql.createPool({
   }
 });
 
-// নতুন টেবিল তৈরি (applicants)
+// টেবিল তৈরি
 async function initDatabase() {
   try {
     await pool.execute(`
@@ -56,7 +55,7 @@ async function initDatabase() {
 }
 initDatabase();
 
-// ১. ইউজার লগইন ভেরিফিকেশন API (পাসপোর্ট নম্বর ও জন্মতারিখ দিয়ে)
+// ১. মেইন লগইন ভেরিফিকেশন API (যে কেউ তার পাসপোর্ট ও জন্মতারিখ দিয়ে ঢুকবে)
 app.post('/api/login', async (req, res) => {
   const { docNumber, dob } = req.body;
   try {
@@ -65,7 +64,7 @@ app.post('/api/login', async (req, res) => {
       [docNumber, dob]
     );
     if (rows.length > 0) {
-      res.json({ success: true });
+      res.json({ success: true, verifiedId: rows[0].id });
     } else {
       res.json({ success: false, message: 'Invalid Passport Number or Date of Birth.' });
     }
@@ -75,11 +74,11 @@ app.post('/api/login', async (req, res) => {
   }
 });
 
-// ২. সব ব্যক্তির লিস্ট পাওয়ার API (ছবি, নাম ও স্ট্যাটাসসহ)
+// ২. লিস্ট দেখানোর API (নিরাপত্তার জন্য পাসপোর্ট নম্বর হাইড রাখা হয়েছে)
 app.get('/api/applicants', async (req, res) => {
   try {
     const [rows] = await pool.execute(
-      'SELECT id, full_name, passport_number, photo, overall_status, nominee_status, biometric_status, visa_status FROM applicants ORDER BY id ASC'
+      'SELECT id, full_name, photo, overall_status FROM applicants ORDER BY id ASC'
     );
     res.json({ success: true, data: rows });
   } catch (error) {
@@ -87,9 +86,31 @@ app.get('/api/applicants', async (req, res) => {
   }
 });
 
-// ৩. নির্দিষ্ট ব্যক্তির ডকুমেন্ট দেখার API
-app.get('/api/applicant/:id/doc/:type', async (req, res) => {
+// ৩. নির্দিষ্ট ব্যক্তির View Details দেখার API (পাসপোর্ট ও জন্মতারিখ ম্যাচ করলে তবেই তথ্য দেবে)
+app.post('/api/applicant/:id/details', async (req, res) => {
+  const { id } = req.params;
+  const { docNumber, dob } = req.body;
+
+  try {
+    const [rows] = await pool.execute(
+      'SELECT id, full_name, passport_number, photo, nominee_status, biometric_status, visa_status FROM applicants WHERE id = ? AND passport_number = ? AND dob = ?',
+      [id, docNumber, dob]
+    );
+    if (rows.length > 0) {
+      res.json({ success: true, data: rows[0] });
+    } else {
+      res.json({ success: false, message: 'Passport Number or Date of Birth does not match this applicant!' });
+    }
+  } catch (error) {
+    res.status(500).json({ success: false, message: 'Verification error.' });
+  }
+});
+
+// ৪. নির্দিষ্ট ব্যক্তির ডকুমেন্ট দেখার API (পাসপোর্ট ও জন্মতারিখ ভেরিফাইসহ)
+app.post('/api/applicant/:id/doc/:type', async (req, res) => {
   const { id, type } = req.params;
+  const { docNumber, dob } = req.body;
+
   const allowedColumns = {
     nominee: 'nominee_doc',
     biometric: 'biometric_doc',
@@ -99,18 +120,21 @@ app.get('/api/applicant/:id/doc/:type', async (req, res) => {
   if (!col) return res.status(400).json({ success: false });
 
   try {
-    const [rows] = await pool.execute(`SELECT ${col} AS docData FROM applicants WHERE id = ?`, [id]);
+    const [rows] = await pool.execute(
+      `SELECT ${col} AS docData FROM applicants WHERE id = ? AND passport_number = ? AND dob = ?`,
+      [id, docNumber, dob]
+    );
     if (rows.length > 0 && rows[0].docData) {
       res.json({ success: true, docData: rows[0].docData });
     } else {
-      res.json({ success: false, message: 'No document uploaded yet.' });
+      res.json({ success: false, message: 'No document uploaded or unauthorized access.' });
     }
   } catch (error) {
     res.status(500).json({ success: false, message: 'Error loading document.' });
   }
 });
 
-// ৪. অ্যাডমিন থেকে নতুন তথ্য ও ডকুমেন্ট সেভ করার API
+// ৫. অ্যাডমিন থেকে নতুন তথ্য ও ডকুমেন্ট সেভ করার API
 app.post('/api/admin/add', async (req, res) => {
   const {
     adminPass, fullName, passportNumber, dob, photo,
@@ -118,7 +142,6 @@ app.post('/api/admin/add', async (req, res) => {
     biometricStatus, biometricDoc, visaStatus, visaDoc
   } = req.body;
 
-  // অ্যাডমিন পাসওয়ার্ড চেক (ডিফল্ট: admin123)
   const validPass = process.env.ADMIN_PASSWORD || 'admin123';
   if (adminPass !== validPass) {
     return res.status(401).json({ success: false, message: 'Wrong Admin Password!' });
@@ -138,7 +161,7 @@ app.post('/api/admin/add', async (req, res) => {
   }
 });
 
-// ৫. অ্যাডমিন থেকে তথ্য ডিলিট করার API
+// ৬. অ্যাডমিন থেকে তথ্য ডিলিট করার API
 app.delete('/api/admin/delete/:id', async (req, res) => {
   const { adminPass } = req.body;
   const validPass = process.env.ADMIN_PASSWORD || 'admin123';
