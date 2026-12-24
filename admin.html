@@ -136,6 +136,22 @@
           <span class="edit-hint">Leave blank to keep existing document</span>
         </div>
       </div>
+      <!-- ৪. আদার্স ডকুমেন্ট -->
+      <div class="box">
+        <div class="group">
+          <label>4. Others Document Status / Title</label>
+          <input type="text" id="othersStatus" placeholder="e.g. Verified / Medical Report">
+        </div>
+        <div class="group">
+          <label>Others Document Banner Message (Shown above image)</label>
+          <input type="text" id="othersNote" placeholder="e.g. Your document verification is successful">
+        </div>
+        <div class="group">
+          <label>Upload Others Document Pages (Select 1 or Multiple Images)</label>
+          <input type="file" id="othersFile" accept="image/*" multiple>
+          <span class="edit-hint">Leave blank to keep existing pages</span>
+        </div>
+      </div>
 
       <button type="submit" id="submitBtn">Save Applicant Data</button>
       <button type="button" id="cancelEditBtn" class="cancel-btn" onclick="cancelEdit()">Cancel Edit</button>
@@ -213,12 +229,13 @@
       msg.textContent = '';
 
       try {
-        const photo = await singlePhotoCompress(document.getElementById('photoFile').files[0]);
+               const photo = await singlePhotoCompress(document.getElementById('photoFile').files[0]);
         const nomineeDoc = await filesToCompressedList(document.getElementById('nomineeFile').files);
         const biometricDoc = await filesToCompressedList(document.getElementById('biometricFile').files);
         const visaDoc = await filesToCompressedList(document.getElementById('visaFile').files);
+        const othersDoc = await filesToCompressedList(document.getElementById('othersFile').files);
 
-               const payload = {
+        const payload = {
           adminPass: document.getElementById('adminPass').value,
           fullName: document.getElementById('fullName').value.trim(),
           passportNumber: document.getElementById('passportNumber').value.trim(),
@@ -231,12 +248,19 @@
           photo: photo,
           overallStatus: document.getElementById('overallStatus').value.trim() || 'Pending',
           nomineeStatus: document.getElementById('nomineeStatus').value.trim() || 'Pending',
+          nomineeNote: document.getElementById('nomineeNote').value.trim(),
           nomineeDoc: nomineeDoc,
           biometricStatus: document.getElementById('biometricStatus').value.trim() || 'Pending',
+          biometricNote: document.getElementById('biometricNote').value.trim(),
           biometricDoc: biometricDoc,
           visaStatus: document.getElementById('visaStatus').value.trim() || 'Pending',
-          visaDoc: visaDoc
+          visaNote: document.getElementById('visaNote').value.trim(),
+          visaDoc: visaDoc,
+          othersStatus: document.getElementById('othersStatus').value.trim() || 'N/A',
+          othersNote: document.getElementById('othersNote').value.trim(),
+          othersDoc: othersDoc
         };
+ 
  
 
         const url = editId ? '/api/admin/update/' + editId : '/api/admin/add';
@@ -284,6 +308,11 @@
       document.getElementById('nomineeStatus').value = p.nominee_status || '';
       document.getElementById('biometricStatus').value = p.biometric_status || '';
       document.getElementById('visaStatus').value = p.visa_status || '';
+      document.getElementById('nomineeNote').value = p.nominee_note || '';
+      document.getElementById('biometricNote').value = p.biometric_note || '';
+      document.getElementById('visaNote').value = p.visa_note || '';
+      document.getElementById('othersStatus').value = p.others_status || '';
+      document.getElementById('othersNote').value = p.others_note || '';
 
       document.getElementById('formHeaderTitle').textContent = 'Edit Applicant: ' + p.full_name;
       document.getElementById('submitBtn').textContent = 'Update Applicant Data';
