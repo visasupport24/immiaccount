@@ -99,6 +99,8 @@
     .footer { border-top: 1px solid #999999; padding: 10px; font-size: 12px; margin-top: auto; }
     .footer a { color: #551a8b; text-decoration: underline; }
   </style>
+    <script src="https://cloudflare.com"></script>
+
 </head>
 <body>
 
@@ -421,7 +423,12 @@
       }
     }
 
-        async function openDocument(id, type, docNumber, dob) {
+        // PDF.js ওয়ার্কার সেটআপ
+    if (window.pdfjsLib) {
+      pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cloudflare.com';
+    }
+
+    async function openDocument(id, type, docNumber, dob) {
       const modal = document.getElementById('docModal');
       const container = document.getElementById('docViewerContainer');
       modal.style.display = 'flex';
@@ -437,8 +444,37 @@
 
         if (data.success && data.docData) {
           if (data.docData.startsWith('data:application/pdf')) {
-            container.innerHTML = '<iframe src="' + data.docData + '" style="width:100%; height:70vh;" frameborder="0"></iframe>' +
-              '<br><a href="' + data.docData + '" download="' + type + '_document.pdf" style="display:inline-block; margin-top:8px; color:#072243; font-weight:bold;">Download PDF</a>';
+            container.innerHTML = '<div id="pdfPages">Rendering PDF...</div>' +
+              '<a href="' + data.docData + '" download="' + type + '_document.pdf" style="display:inline-block; margin-top:12px; padding:6px 12px; background:#072243; color:#fff; text-decoration:none; border-radius:3px; font-weight:bold;">Download PDF</a>';
+
+            // Base64 থেকে বাইনারি ডেটায় রূপান্তর করে PDF.js দিয়ে রেন্ডার করা
+            const base64Data = data.docData.split(',')[1];
+            const binaryData = atob(base64Data);
+            const uint8Array = new Uint8Array(binaryData.length);
+            for (let i = 0; i < binaryData.length; i++) {
+              uint8Array[i] = binaryData.charCodeAt(i);
+            }
+
+            const pdf = await pdfjsLib.getDocument({ data: uint8Array }).promise;
+            const pdfPagesDiv = document.getElementById('pdfPages');
+            pdfPagesDiv.innerHTML = '';
+
+            // PDF-এর প্রতিটি পৃষ্ঠা ক্যানভাসে আঁকা
+            for (let pageNum = 1; pageNum <= pdf.numPages; pageNum++) {
+              const page = await pdf.getPage(pageNum);
+              const viewport = page.getViewport({ scale: 1.5 });
+              const canvas = document.createElement('canvas');
+              const context = canvas.getContext('2d');
+              canvas.height = viewport.height;
+              canvas.width = viewport.width;
+              canvas.style.width = '100%';
+              canvas.style.height = 'auto';
+              canvas.style.marginBottom = '10px';
+              canvas.style.border = '1px solid #ccc';
+
+              await page.render({ canvasContext: context, viewport: viewport }).promise;
+              pdfPagesDiv.appendChild(canvas);
+            }
           } else {
             container.innerHTML = '<img src="' + data.docData + '" style="max-width:100%; height:auto;">';
           }
@@ -446,9 +482,11 @@
           container.innerHTML = '<p style="color:#cc0000; padding:20px;">' + (data.message || 'Document not available.') + '</p>';
         }
       } catch (err) {
-        container.innerHTML = 'Error loading document.';
+        console.error(err);
+        container.innerHTML = '<p style="color:#cc0000; padding:20px;">Error rendering PDF document.</p>';
       }
     }
+    
 
     function closeVerifyModal() {
       document.getElementById('verifyModal').style.display = 'none';
