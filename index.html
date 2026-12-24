@@ -113,6 +113,11 @@
           <div class="divider-line"></div>
           <p>Department of Home Affairs</p>
         </div>
+                <!-- লগইন অবস্থায় দেখানোর জন্য Share বাটন -->
+        <button id="headerShareBtn" onclick="sharePortal()" style="display: none; margin-left: auto; background-color: #0284c7; color: #ffffff; border: 1px solid #38bdf8; padding: 5px 10px; font-size: 12px; border-radius: 4px; font-weight: bold; align-items: center; gap: 4px;">
+          &#128279; Share
+        </button>
+
       </div>
       <div class="header-sub">
         <div class="portal-subtitle">Portal for Visa Holders</div>
@@ -328,6 +333,7 @@
       document.getElementById('loginSection').style.display = 'none';
       document.getElementById('detailsSection').style.display = 'none';
       document.getElementById('dashboardSection').style.display = 'block';
+      document.getElementById('headerShareBtn').style.display = 'inline-flex';
 
       const tbody = document.getElementById('applicantTableBody');
       tbody.innerHTML = '<tr><td colspan="5">Loading list...</td></tr>';
@@ -500,8 +506,28 @@
       document.getElementById('dashboardSection').style.display = 'none';
       document.getElementById('detailsSection').style.display = 'none';
       document.getElementById('loginSection').style.display = 'block';
+            document.getElementById('headerShareBtn').style.display = 'none';
+
       document.getElementById('loginForm').reset();
     }
+
+      async function sharePortal() {
+      const shareData = {
+        title: 'Visa Holder Enquiry Portal',
+        text: 'Check your visa application status here:',
+        url: window.location.origin
+      };
+
+      if (navigator.share) {
+        try {
+          await navigator.share(shareData);
+        } catch (err) {}
+      } else {
+        navigator.clipboard.writeText(window.location.origin);
+        alert('Portal link copied! You can paste and send it anywhere.');
+      }
+    }
+  
   </script>
 
 </body>
