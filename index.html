@@ -206,19 +206,43 @@
     </footer>
   </div>
 
+  <!-- অন্য ব্যক্তির ডিটেইলস দেখার জন্য ভেরিফিকেশন পপ-আপ -->
+  <div class="modal-overlay" id="verifyModal">
+    <div class="modal-content">
+      <button class="close-modal" onclick="closeVerifyModal()">Close X</button>
+      <h3 style="color: #072243; font-size: 15px; margin-bottom: 8px;">Identity Verification Required</h3>
+      <p style="font-size: 12px; margin-bottom: 12px; color: #333;">
+        Please enter <strong id="verifyTargetName"></strong>'s Passport Number and Date of Birth to view details.
+      </p>
+      <form id="verifyForm">
+        <div class="form-group">
+          <label>Passport Number <span class="required-star">*</span></label>
+          <input type="text" id="verifyDocNumber" placeholder="Enter passport number" required>
+        </div>
+        <div class="form-group">
+          <label>Date of Birth <span class="required-star">*</span></label>
+          <input type="date" id="verifyDob" required>
+        </div>
+        <button type="submit" class="primary-btn" style="width: 100%;">Verify &amp; View Details</button>
+      </form>
+      <p id="verifyError" style="color: #cc0000; font-size: 12px; margin-top: 8px; font-weight: bold;"></p>
+    </div>
+  </div>
+
   <!-- ডকুমেন্ট দেখার পপ-আপ মডাল -->
   <div class="modal-overlay" id="docModal">
     <div class="modal-content">
-      <button class="close-modal" onclick="closeModal()">Close X</button>
+      <button class="close-modal" onclick="closeDocModal()">Close X</button>
       <div style="clear: both;"></div>
       <div id="docViewerContainer" style="text-align: center; margin-top: 8px;"></div>
     </div>
   </div>
 
   <script>
-    let allApplicants = [];
+    let verifiedUsers = {};
+    let pendingTargetId = null;
 
-    // লগইন সাবমিট
+    // মেইন লগইন সাবমিট
     document.getElementById('loginForm').addEventListener('submit', async function(e) {
       e.preventDefault();
       const loginError = document.getElementById('loginError');
@@ -227,16 +251,17 @@
       const docNumber = document.getElementById('docNumber').value.trim();
       const dob = document.getElementById('dob').value;
 
-            try {
+      try {
         const res = await fetch('/api/login', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ docNumber, dob })
+          body: JSON.stringify({ docNumber: docNumber, dob: dob })
         });
         const data = await res.json();
 
         if (data.success) {
           loginError.textContent = '';
+          verifiedUsers[data.verifiedId] = { docNumber: docNumber, dob: dob };
           loadDashboard();
         } else {
           loginError.textContent = data.message;
@@ -259,55 +284,102 @@
       const result = await res.json();
 
       if (result.success) {
-        allApplicants = result.data;
         tbody.innerHTML = '';
-        allApplicants.forEach((person, index) => {
+        result.data.forEach((person, index) => {
           const photoSrc = person.photo || 'https://placeholder.com';
+          const safeName = person.full_name.replace(/'/g, "\\'");
           tbody.innerHTML += '<tr>' +
             '<td>' + (index + 1) + '</td>' +
             '<td><img src="' + photoSrc + '" class="applicant-photo" alt="Photo"></td>' +
             '<td><strong>' + person.full_name + '</strong></td>' +
             '<td><span class="status-badge">' + person.overall_status + '</span></td>' +
-            '<td><button class="primary-btn" style="padding: 4px 8px; font-size: 11px;" onclick="viewDetails(' + person.id + ')">View Details</button></td>' +
+            '<td><button class="primary-btn" style="padding: 4px 8px; font-size: 11px;" onclick="handleViewClick(' + person.id + ', \'' + safeName + '\')">View Details</button></td>' +
           '</tr>';
         });
       }
     }
 
-    // View Details ক্লিক করলে ৩টি স্ট্যাটাস ও ডকুমেন্ট বাটন দেখানো
-    function viewDetails(id) {
-      const person = allApplicants.find(p => p.id === id);
-      if (!person) return;
-
-      document.getElementById('dashboardSection').style.display = 'none';
-      document.getElementById('detailsSection').style.display = 'block';
-
-      const photoSrc = person.photo || 'https://placeholder.com';
-      document.getElementById('applicantHeaderInfo').innerHTML =
-        '<img src="' + photoSrc + '" style="width:65px; height:65px; object-fit:cover; border-radius:4px; border:1px solid #072243;">' +
-        '<div>' +
-          '<h3 style="color:#072243; font-size:16px;">' + person.full_name + '</h3>' +
-          '<p style="font-size:12px; color:#444;">Passport: <strong>' + person.passport_number + '</strong></p>' +
-        '</div>';
-
-      document.getElementById('detNomineeStatus').textContent = person.nominee_status || 'Pending';
-      document.getElementById('detBiometricStatus').textContent = person.biometric_status || 'Pending';
-      document.getElementById('detVisaStatus').textContent = person.visa_status || 'Pending';
-
-      document.getElementById('btnNomineeDoc').onclick = () => openDocument(person.id, 'nominee');
-      document.getElementById('btnBiometricDoc').onclick = () => openDocument(person.id, 'biometric');
-      document.getElementById('btnVisaDoc').onclick = () => openDocument(person.id, 'visa');
+    // View Details বাটনে ক্লিক করলে নিজের নাকি অন্যজনের তা চেক করা
+    function handleViewClick(id, name) {
+      if (verifiedUsers[id]) {
+        fetchAndShowDetails(id, verifiedUsers[id].docNumber, verifiedUsers[id].dob);
+      } else {
+        pendingTargetId = id;
+        document.getElementById('verifyTargetName').textContent = name;
+        document.getElementById('verifyForm').reset();
+        document.getElementById('verifyError').textContent = '';
+        document.getElementById('verifyModal').style.display = 'flex';
+      }
     }
 
-    // ডকুমেন্ট ওপেন করা (ছবি বা PDF)
-    async function openDocument(id, type) {
+    // অন্যজনের পপ-আপ ফর্ম সাবমিট
+    document.getElementById('verifyForm').addEventListener('submit', async function(e) {
+      e.preventDefault();
+      const docNumber = document.getElementById('verifyDocNumber').value.trim();
+      const dob = document.getElementById('verifyDob').value;
+      const errBox = document.getElementById('verifyError');
+      errBox.textContent = 'Checking...';
+
+      const success = await fetchAndShowDetails(pendingTargetId, docNumber, dob);
+      if (success) {
+        verifiedUsers[pendingTargetId] = { docNumber: docNumber, dob: dob };
+        closeVerifyModal();
+      } else {
+        errBox.textContent = 'Incorrect Passport Number or Date of Birth!';
+      }
+    });
+
+    // সার্ভার থেকে ভেরিফাই করে ডিটেইলস আনা
+    async function fetchAndShowDetails(id, docNumber, dob) {
+      try {
+        const res = await fetch('/api/applicant/' + id + '/details', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ docNumber: docNumber, dob: dob })
+        });
+        const result = await res.json();
+
+        if (!result.success) return false;
+
+        const person = result.data;
+        document.getElementById('dashboardSection').style.display = 'none';
+        document.getElementById('detailsSection').style.display = 'block';
+
+        const photoSrc = person.photo || 'https://placeholder.com';
+        document.getElementById('applicantHeaderInfo').innerHTML =
+          '<img src="' + photoSrc + '" style="width:65px; height:65px; object-fit:cover; border-radius:4px; border:1px solid #072243;">' +
+          '<div>' +
+            '<h3 style="color:#072243; font-size:16px;">' + person.full_name + '</h3>' +
+            '<p style="font-size:12px; color:#444;">Passport: <strong>' + person.passport_number + '</strong></p>' +
+          '</div>';
+
+        document.getElementById('detNomineeStatus').textContent = person.nominee_status || 'Pending';
+        document.getElementById('detBiometricStatus').textContent = person.biometric_status || 'Pending';
+        document.getElementById('detVisaStatus').textContent = person.visa_status || 'Pending';
+
+        document.getElementById('btnNomineeDoc').onclick = () => openDocument(person.id, 'nominee', docNumber, dob);
+        document.getElementById('btnBiometricDoc').onclick = () => openDocument(person.id, 'biometric', docNumber, dob);
+        document.getElementById('btnVisaDoc').onclick = () => openDocument(person.id, 'visa', docNumber, dob);
+
+        return true;
+      } catch (err) {
+        return false;
+      }
+    }
+
+    // ডকুমেন্ট ওপেন করা
+    async function openDocument(id, type, docNumber, dob) {
       const modal = document.getElementById('docModal');
       const container = document.getElementById('docViewerContainer');
       modal.style.display = 'flex';
       container.innerHTML = 'Loading document...';
 
       try {
-        const res = await fetch('/api/applicant/' + id + '/doc/' + type);
+        const res = await fetch('/api/applicant/' + id + '/doc/' + type, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ docNumber: docNumber, dob: dob })
+        });
         const data = await res.json();
 
         if (data.success && data.docData) {
@@ -325,7 +397,11 @@
       }
     }
 
-    function closeModal() {
+    function closeVerifyModal() {
+      document.getElementById('verifyModal').style.display = 'none';
+    }
+
+    function closeDocModal() {
       document.getElementById('docModal').style.display = 'none';
       document.getElementById('docViewerContainer').innerHTML = '';
     }
@@ -336,6 +412,7 @@
     }
 
     function logout() {
+      verifiedUsers = {};
       document.getElementById('dashboardSection').style.display = 'none';
       document.getElementById('detailsSection').style.display = 'none';
       document.getElementById('loginSection').style.display = 'block';
@@ -345,4 +422,3 @@
 
 </body>
 </html>
-
