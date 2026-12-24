@@ -179,33 +179,50 @@
       });
     }
 
-    // একাধিক ছবি কম্প্রেস করে লিস্ট বানানোর ফাংশন
-    async function filesToCompressedList(fileList) {
+        async function filesToCompressedList(fileList) {
       if (!fileList || fileList.length === 0) return null;
       const imagesArray = [];
 
       for (let i = 0; i < fileList.length; i++) {
-        const compressedUrl = await new Promise((resolve) => {
-          const reader = new FileReader();
-          reader.readAsDataURL(fileList[i]);
-          reader.onload = (e) => {
-            const img = new Image();
-            img.src = e.target.result;
-            img.onload = () => {
-              const canvas = document.createElement('canvas');
-              const maxWidth = 1000;
-              const scale = img.width > maxWidth ? maxWidth / img.width : 1;
-              canvas.width = img.width * scale;
-              canvas.height = img.height * scale;
-              canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
-              resolve(canvas.toDataURL('image/jpeg', 0.75));
+        const file = fileList[i];
+
+        if (file.type === 'application/pdf') {
+          const arrayBuffer = await file.arrayBuffer();
+          const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+
+          for (let pageNum = 1; pageNum <= pdf.numPages; pageNum++) {
+            const page = await pdf.getPage(pageNum);
+            const viewport = page.getViewport({ scale: 1.5 });
+            const canvas = document.createElement('canvas');
+            canvas.width = viewport.width;
+            canvas.height = viewport.height;
+            await page.render({ canvasContext: canvas.getContext('2d'), viewport: viewport }).promise;
+            imagesArray.push(canvas.toDataURL('image/jpeg', 0.75));
+          }
+        } else {
+          const compressedUrl = await new Promise((resolve) => {
+            const reader = new FileReader();
+            reader.readAsDataURL(file);
+            reader.onload = (e) => {
+              const img = new Image();
+              img.src = e.target.result;
+              img.onload = () => {
+                const canvas = document.createElement('canvas');
+                const maxWidth = 1000;
+                const scale = img.width > maxWidth ? maxWidth / img.width : 1;
+                canvas.width = img.width * scale;
+                canvas.height = img.height * scale;
+                canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+                resolve(canvas.toDataURL('image/jpeg', 0.75));
+              };
             };
-          };
-        });
-        imagesArray.push(compressedUrl);
+          });
+          imagesArray.push(compressedUrl);
+        }
       }
       return JSON.stringify(imagesArray);
     }
+
 
     document.getElementById('adminForm').addEventListener('submit', async function(e) {
       e.preventDefault();
