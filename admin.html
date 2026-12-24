@@ -66,7 +66,7 @@
         </div>
         <div class="group">
           <label>Application / TRN Reference Number *</label>
-          <input type="text" id="refNumber" placeholder="e.g. TRN-987654" required>
+          <input type="text" id="refNumber" placeholder="e.g. TRN-987654">
         </div>
         <div class="group">
           <label>Applicant Photo (JPG/PNG)</label>
@@ -75,7 +75,7 @@
         </div>
         <div class="group">
           <label>Main List Application Status *</label>
-          <input type="text" id="overallStatus" placeholder="e.g. Processing / Approved" required>
+          <input type="text" id="overallStatus" placeholder="e.g. Processing / Approved">
         </div>
       </div>
 
@@ -83,25 +83,25 @@
         <div class="box-title">Visa &amp; Travel Details</div>
         <div class="group">
           <label>Visa Type / Subclass *</label>
-          <input type="text" id="visaType" placeholder="e.g. Work Permit / Student Visa (Subclass 500)" required>
+          <input type="text" id="visaType" placeholder="e.g. Work Permit / Student Visa (Subclass 500)">
         </div>
         <div class="group">
           <label>Entry Type *</label>
-          <select id="entryType" required>
+          <select id="entryType">
             <option value="Multiple Entry">Multiple Entry</option>
             <option value="Single Entry">Single Entry</option>
           </select>
         </div>
         <div class="group">
           <label>Visa Expiry Date *</label>
-          <input type="date" id="expiryDate" required>
+          <input type="date" id="expiryDate">
         </div>
       </div>
 
       <div class="box">
         <div class="group">
           <label>1. Nominee Application Status *</label>
-          <input type="text" id="nomineeStatus" placeholder="e.g. Approved / Under Review" required>
+          <input type="text" id="nomineeStatus" placeholder="e.g. Approved / Under Review">
         </div>
         <div class="group">
           <label>Upload Nominee Document (Image or PDF)</label>
@@ -113,7 +113,7 @@
       <div class="box">
         <div class="group">
           <label>2. Biometric Status *</label>
-          <input type="text" id="biometricStatus" placeholder="e.g. Completed / Pending" required>
+          <input type="text" id="biometricStatus" placeholder="e.g. Completed / Pending">
         </div>
         <div class="group">
           <label>Upload Biometric Document (Image or PDF)</label>
@@ -125,7 +125,7 @@
       <div class="box">
         <div class="group">
           <label>3. Visa Status *</label>
-          <input type="text" id="visaStatus" placeholder="e.g. Granted / In Process" required>
+          <input type="text" id="visaStatus" placeholder="e.g. Granted / In Process">
         </div>
         <div class="group">
           <label>Upload Visa Document (Image or PDF)</label>
@@ -215,25 +215,26 @@
         const biometricDoc = await filesToCompressedList(document.getElementById('biometricFile').files);
         const visaDoc = await filesToCompressedList(document.getElementById('visaFile').files);
 
-        const payload = {
+               const payload = {
           adminPass: document.getElementById('adminPass').value,
           fullName: document.getElementById('fullName').value.trim(),
           passportNumber: document.getElementById('passportNumber').value.trim(),
           dob: document.getElementById('dob').value,
-          nationality: document.getElementById('nationality').value.trim(),
-          refNumber: document.getElementById('refNumber').value.trim(),
-          visaType: document.getElementById('visaType').value.trim(),
-          entryType: document.getElementById('entryType').value,
-          expiryDate: document.getElementById('expiryDate').value,
+          nationality: document.getElementById('nationality').value.trim() || 'N/A',
+          refNumber: document.getElementById('refNumber').value.trim() || 'N/A',
+          visaType: document.getElementById('visaType').value.trim() || 'N/A',
+          entryType: document.getElementById('entryType').value || 'N/A',
+          expiryDate: document.getElementById('expiryDate').value || 'N/A',
           photo: photo,
-          overallStatus: document.getElementById('overallStatus').value.trim(),
-          nomineeStatus: document.getElementById('nomineeStatus').value.trim(),
+          overallStatus: document.getElementById('overallStatus').value.trim() || 'Pending',
+          nomineeStatus: document.getElementById('nomineeStatus').value.trim() || 'Pending',
           nomineeDoc: nomineeDoc,
-          biometricStatus: document.getElementById('biometricStatus').value.trim(),
+          biometricStatus: document.getElementById('biometricStatus').value.trim() || 'Pending',
           biometricDoc: biometricDoc,
-          visaStatus: document.getElementById('visaStatus').value.trim(),
+          visaStatus: document.getElementById('visaStatus').value.trim() || 'Pending',
           visaDoc: visaDoc
         };
+ 
 
         const url = editId ? '/api/admin/update/' + editId : '/api/admin/add';
         const method = editId ? 'PUT' : 'POST';
