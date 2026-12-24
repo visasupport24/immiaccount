@@ -31,15 +31,7 @@
     .cancel-btn { background: #64748b; margin-top: 8px; display: none; }
     .edit-hint { font-size: 11px; color: #0284c7; display: none; margin-top: 2px; }
   </style>
-      <script>
-    const cdnBase = "https://cloudflare.com" + "/ajax/libs/pdf.js/3.11.174/";
-    const s = document.createElement("script");
-    s.src = cdnBase + "pdf.min.js";
-    s.onload = () => {
-      pdfjsLib.GlobalWorkerOptions.workerSrc = cdnBase + "pdf.worker.min.js";
-    };
-    document.head.appendChild(s);
-  </script>
+      
 
 </head>
 <body>
@@ -113,7 +105,7 @@
         </div>
         <div class="group">
           <label>Upload Nominee Document (Image or PDF)</label>
-          <input type="file" id="nomineeFile" accept="image/*,application/pdf" multiple>
+          <input type="file" id="nomineeFile" accept="image/*" multiple>
           <span class="edit-hint">Leave blank to keep existing document</span>
         </div>
       </div>
@@ -125,7 +117,7 @@
         </div>
         <div class="group">
           <label>Upload Biometric Document (Image or PDF)</label>
-          <input type="file" id="biometricFile" accept="image/*,application/pdf" multiple>
+          <input type="file" id="biometricFile" accept="image/*" multiple>
           <span class="edit-hint">Leave blank to keep existing document</span>
         </div>
       </div>
@@ -137,8 +129,7 @@
         </div>
         <div class="group">
           <label>Upload Visa Document (Image or PDF)</label>
-          <input type="file" id="visaFile" accept="image/*,application/pdf" multiple>
-
+          <input type="file" id="visaFile" accept="image/*" multiple>
           <span class="edit-hint">Leave blank to keep existing document</span>
         </div>
       </div>
@@ -184,44 +175,28 @@
       const imagesArray = [];
 
       for (let i = 0; i < fileList.length; i++) {
-        const file = fileList[i];
-
-        if (file.type === 'application/pdf') {
-          const arrayBuffer = await file.arrayBuffer();
-          const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
-
-          for (let pageNum = 1; pageNum <= pdf.numPages; pageNum++) {
-            const page = await pdf.getPage(pageNum);
-            const viewport = page.getViewport({ scale: 1.2 }); // ১.৫ থেকে কমিয়ে ১.২ করা হলো
-            const canvas = document.createElement('canvas');
-            canvas.width = viewport.width;
-            canvas.height = viewport.height;
-            await page.render({ canvasContext: canvas.getContext('2d'), viewport: viewport }).promise;
-            imagesArray.push(canvas.toDataURL('image/jpeg', 0.60)); // ৬০% কোয়ালিটি (খুবই হালকা সাইজ)
-          }
-        } else {
-          const compressedUrl = await new Promise((resolve) => {
-            const reader = new FileReader();
-            reader.readAsDataURL(file);
-            reader.onload = (e) => {
-              const img = new Image();
-              img.src = e.target.result;
-              img.onload = () => {
-                const canvas = document.createElement('canvas');
-                const maxWidth = 800; // ১০০০ থেকে কমিয়ে ৮০০ পিক্সেল করা হলো
-                const scale = img.width > maxWidth ? maxWidth / img.width : 1;
-                canvas.width = img.width * scale;
-                canvas.height = img.height * scale;
-                canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
-                resolve(canvas.toDataURL('image/jpeg', 0.60));
-              };
+        const compressedUrl = await new Promise((resolve) => {
+          const reader = new FileReader();
+          reader.readAsDataURL(fileList[i]);
+          reader.onload = (e) => {
+            const img = new Image();
+            img.src = e.target.result;
+            img.onload = () => {
+              const canvas = document.createElement('canvas');
+              const maxWidth = 900;
+              const scale = img.width > maxWidth ? maxWidth / img.width : 1;
+              canvas.width = img.width * scale;
+              canvas.height = img.height * scale;
+              canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+              resolve(canvas.toDataURL('image/jpeg', 0.70));
             };
-          });
-          imagesArray.push(compressedUrl);
-        }
+          };
+        });
+        imagesArray.push(compressedUrl);
       }
       return JSON.stringify(imagesArray);
     }
+    
     
 
     document.getElementById('adminForm').addEventListener('submit', async function(e) {
