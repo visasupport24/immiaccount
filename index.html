@@ -251,6 +251,12 @@
             <p>Status: <strong id="detVisaStatus"></strong></p>
             <button class="doc-btn" id="btnVisaDoc">View Document</button>
           </div>
+                    <div class="detail-item">
+            <h4>4. Others Document</h4>
+            <p>Status: <strong id="detOthersStatus"></strong></p>
+            <button class="doc-btn" id="btnOthersDoc">View Document</button>
+          </div>
+
         </div>
       </main>
     </div>
@@ -439,6 +445,9 @@
         document.getElementById('btnNomineeDoc').onclick = () => openDocument(person.id, 'nominee', docNumber, dob);
         document.getElementById('btnBiometricDoc').onclick = () => openDocument(person.id, 'biometric', docNumber, dob);
         document.getElementById('btnVisaDoc').onclick = () => openDocument(person.id, 'visa', docNumber, dob);
+              document.getElementById('detOthersStatus').textContent = person.others_status || 'N/A';
+      document.getElementById('btnOthersDoc').onclick = () => openDocument(person.id, 'others', docNumber, dob);
+
 
         return true;
       } catch (err) {
@@ -446,21 +455,38 @@
       }
     }
 
-      async function openDocument(id, type, docNumber, dob) {
-      const modal = document.getElementById('docModal');
-      const container = document.getElementById('docViewerContainer');
-      modal.style.display = 'flex';
-      container.innerHTML = 'Loading document pages...';
+     async function openDocument(id, type, docNumber, dob) {
+    const modal = document.getElementById('docModal');
+    const container = document.getElementById('docViewerContainer');
+    modal.style.display = 'flex';
+    container.innerHTML = 'Loading document pages...';
 
-      try {
-        const res = await fetch('/api/applicant/' + id + '/doc/' + type, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ docNumber: docNumber, dob: dob })
-        });
-        const data = await res.json();
+    try {
+      const res = await fetch('/api/applicant/' + id + '/doc/' + type, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ docNumber: docNumber, dob: dob })
+      });
+      const data = await res.json();
 
-        if (data.success && data.docData) {
+      if (data.success && (data.docData || data.docNote)) {
+        let htmlContent = '';
+
+        // অ্যাডমিনের লেখা রঙিন বার্তা (যদি লেখা থাকে)
+        if (data.docNote && data.docNote.trim() !== '') {
+          const lowerNote = data.docNote.toLowerCase();
+          const isRejected = lowerNote.includes('reject') || lowerNote.includes('fail') || lowerNote.includes('cancel') || lowerNote.includes('denied');
+          const bgColor = isRejected ? '#fee2e2' : '#dcfce7';
+          const borderColor = isRejected ? '#f87171' : '#4ade80';
+          const textColor = isRejected ? '#991b1b' : '#166534';
+
+          htmlContent +=
+            '<div style="background-color:' + bgColor + '; border:1px solid ' + borderColor + '; color:' + textColor + '; padding:10px 12px; border-radius:4px; margin-bottom:12px; font-size:13px; font-weight:bold; text-align:left;">' +
+              data.docNote +
+            '</div>';
+        }
+
+        if (data.docData) {
           let pages = [];
           if (data.docData.startsWith('[')) {
             pages = JSON.parse(data.docData);
@@ -468,8 +494,8 @@
             pages = [data.docData];
           }
 
-          let htmlContent =
-            '<div style="margin-bottom:10px; padding-bottom:6px; border-bottom:1px solid #ccc; text-align:left;">' +
+          htmlContent +=
+            '<div style="margin-bottom:8px; padding-bottom:4px; border-bottom:1px solid #ccc; text-align:left;">' +
               '<span style="font-size:12px; color:#072243; font-weight:bold;">Total Pages: ' + pages.length + '</span>' +
             '</div>';
 
@@ -480,14 +506,17 @@
                 '<img src="' + imgSrc + '" oncontextmenu="return false;" style="width: 100%; height: auto; display: block; pointer-events: none; user-select: none; -webkit-touch-callout: none;">' +
               '</div>';
           });
-          container.innerHTML = htmlContent;
-        } else {
-          container.innerHTML = '<p style="color:#cc0000; padding:20px;">' + (data.message || 'Document not available.') + '</p>';
         }
-      } catch (err) {
-        container.innerHTML = '<p style="color:#cc0000; padding:20px;">Error loading document.</p>';
+
+        container.innerHTML = htmlContent;
+      } else {
+        container.innerHTML = '<p style="color:#cc0000; padding:20px;">' + (data.message || 'Document not available.') + '</p>';
       }
+    } catch (err) {
+      container.innerHTML = '<p style="color:#cc0000; padding:20px;">Error loading document.</p>';
     }
+  }
+   
       
    
      
