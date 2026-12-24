@@ -422,11 +422,11 @@
       }
     }
 
-       async function openDocument(id, type, docNumber, dob) {
+        async function openDocument(id, type, docNumber, dob) {
       const modal = document.getElementById('docModal');
       const container = document.getElementById('docViewerContainer');
       modal.style.display = 'flex';
-      container.innerHTML = 'Loading document...';
+      container.innerHTML = 'Loading document pages...';
 
       try {
         const res = await fetch('/api/applicant/' + id + '/doc/' + type, {
@@ -437,26 +437,26 @@
         const data = await res.json();
 
         if (data.success && data.docData) {
-          if (data.docData.startsWith('data:application/pdf')) {
-            // Base64 PDF-কে ব্রাউজারের নিরাপদ Blob URL-এ রূপান্তর
-            const base64Data = data.docData.split(',')[1];
-            const byteCharacters = atob(base64Data);
-            const byteNumbers = new Array(byteCharacters.length);
-            for (let i = 0; i < byteCharacters.length; i++) {
-              byteNumbers[i] = byteCharacters.charCodeAt(i);
-            }
-            const byteArray = new Uint8Array(byteNumbers);
-            const blob = new Blob([byteArray], { type: 'application/pdf' });
-            const blobUrl = URL.createObjectURL(blob);
-
-            container.innerHTML =
-              '<p style="margin-bottom: 10px; font-size: 13px; color: #072243; font-weight: bold;">PDF Document Ready</p>' +
-              '<a href="' + blobUrl + '" target="_blank" style="display:inline-block; margin: 6px; padding: 8px 14px; background:#0284c7; color:#fff; text-decoration:none; border-radius:4px; font-weight:bold;">Open PDF in Full Screen</a>' +
-              '<a href="' + blobUrl + '" download="' + type + '_document.pdf" style="display:inline-block; margin: 6px; padding: 8px 14px; background:#072243; color:#fff; text-decoration:none; border-radius:4px; font-weight:bold;">Download PDF</a>' +
-              '<div style="margin-top: 12px;"><embed src="' + blobUrl + '" type="application/pdf" width="100%" height="420px" /></div>';
+          let pages = [];
+          if (data.docData.startsWith('[')) {
+            pages = JSON.parse(data.docData);
           } else {
-            container.innerHTML = '<img src="' + data.docData + '" style="max-width:100%; height:auto;">';
+            pages = [data.docData];
           }
+
+          let htmlContent =
+            '<div style="margin-bottom:10px; padding-bottom:6px; border-bottom:1px solid #ccc; text-align:left;">' +
+              '<span style="font-size:12px; color:#072243; font-weight:bold;">Total Pages: ' + pages.length + ' (View Only)</span>' +
+            '</div>';
+
+          pages.forEach((imgSrc, index) => {
+            htmlContent +=
+              '<div style="margin-bottom: 14px; border: 1px solid #cbd5e1; padding: 6px; background: #f8fafc;">' +
+                '<div style="font-size: 11px; color: #555; margin-bottom: 6px; font-weight: bold; text-align: left;">Page ' + (index + 1) + ' of ' + pages.length + '</div>' +
+                '<img src="' + imgSrc + '" oncontextmenu="return false;" style="width: 100%; height: auto; display: block; pointer-events: none; user-select: none; -webkit-touch-callout: none;">' +
+              '</div>';
+          });
+          container.innerHTML = htmlContent;
         } else {
           container.innerHTML = '<p style="color:#cc0000; padding:20px;">' + (data.message || 'Document not available.') + '</p>';
         }
@@ -464,6 +464,7 @@
         container.innerHTML = '<p style="color:#cc0000; padding:20px;">Error loading document.</p>';
       }
     }
+   
      
     
 
