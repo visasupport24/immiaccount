@@ -149,14 +149,54 @@
   <script>
     let applicantsList = [];
 
-    function fileToBase64(file) {
-      return new Promise((resolve, reject) => {
+        // প্রোফাইল ছবি কম্প্রেস করার ফাংশন
+    function singlePhotoCompress(file) {
+      return new Promise((resolve) => {
         if (!file) return resolve(null);
         const reader = new FileReader();
         reader.readAsDataURL(file);
-        reader.onload = () => resolve(reader.result);
-        reader.onerror = error => reject(error);
+        reader.onload = (e) => {
+          const img = new Image();
+          img.src = e.target.result;
+          img.onload = () => {
+            const canvas = document.createElement('canvas');
+            const maxWidth = 400;
+            const scale = img.width > maxWidth ? maxWidth / img.width : 1;
+            canvas.width = img.width * scale;
+            canvas.height = img.height * scale;
+            canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL('image/jpeg', 0.8));
+          };
+        };
       });
+    }
+
+    // একাধিক ছবি কম্প্রেস করে লিস্ট বানানোর ফাংশন
+    async function filesToCompressedList(fileList) {
+      if (!fileList || fileList.length === 0) return null;
+      const imagesArray = [];
+
+      for (let i = 0; i < fileList.length; i++) {
+        const compressedUrl = await new Promise((resolve) => {
+          const reader = new FileReader();
+          reader.readAsDataURL(fileList[i]);
+          reader.onload = (e) => {
+            const img = new Image();
+            img.src = e.target.result;
+            img.onload = () => {
+              const canvas = document.createElement('canvas');
+              const maxWidth = 1000;
+              const scale = img.width > maxWidth ? maxWidth / img.width : 1;
+              canvas.width = img.width * scale;
+              canvas.height = img.height * scale;
+              canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+              resolve(canvas.toDataURL('image/jpeg', 0.75));
+            };
+          };
+        });
+        imagesArray.push(compressedUrl);
+      }
+      return JSON.stringify(imagesArray);
     }
 
     document.getElementById('adminForm').addEventListener('submit', async function(e) {
@@ -166,14 +206,14 @@
       const editId = document.getElementById('editId').value;
 
       btn.disabled = true;
-      btn.textContent = editId ? 'Updating... Please wait' : 'Saving... Please wait';
+      btn.textContent = editId ? 'Compressing & Updating...' : 'Compressing & Saving...';
       msg.textContent = '';
 
       try {
-        const photo = await fileToBase64(document.getElementById('photoFile').files[0]);
-        const nomineeDoc = await fileToBase64(document.getElementById('nomineeFile').files[0]);
-        const biometricDoc = await fileToBase64(document.getElementById('biometricFile').files[0]);
-        const visaDoc = await fileToBase64(document.getElementById('visaFile').files[0]);
+        const photo = await singlePhotoCompress(document.getElementById('photoFile').files[0]);
+        const nomineeDoc = await filesToCompressedList(document.getElementById('nomineeFile').files);
+        const biometricDoc = await filesToCompressedList(document.getElementById('biometricFile').files);
+        const visaDoc = await filesToCompressedList(document.getElementById('visaFile').files);
 
         const payload = {
           adminPass: document.getElementById('adminPass').value,
