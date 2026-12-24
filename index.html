@@ -422,7 +422,7 @@
       }
     }
 
-        async function openDocument(id, type, docNumber, dob) {
+      async function openDocument(id, type, docNumber, dob) {
       const modal = document.getElementById('docModal');
       const container = document.getElementById('docViewerContainer');
       modal.style.display = 'flex';
@@ -446,7 +446,7 @@
 
           let htmlContent =
             '<div style="margin-bottom:10px; padding-bottom:6px; border-bottom:1px solid #ccc; text-align:left;">' +
-              '<span style="font-size:12px; color:#072243; font-weight:bold;">Total Pages: ' + pages.length + ' (View Only)</span>' +
+              '<span style="font-size:12px; color:#072243; font-weight:bold;">Total Pages: ' + pages.length + '</span>' +
             '</div>';
 
           pages.forEach((imgSrc, index) => {
@@ -464,6 +464,7 @@
         container.innerHTML = '<p style="color:#cc0000; padding:20px;">Error loading document.</p>';
       }
     }
+      
    
      
     
