@@ -54,28 +54,44 @@
       font-weight: bold; font-size: 11px; background: #e6f0fa; color: #072243;
     }
 
-    /* Details Modal / Card */
+    /* Progress Tracker Bar */
+    .progress-tracker {
+      display: flex; justify-content: space-between; margin: 12px 0;
+      background: #f0f4f8; padding: 10px 6px; border-radius: 4px; border: 1px solid #cbd5e1;
+    }
+    .step-item { flex: 1; text-align: center; position: relative; font-size: 11px; }
+    .step-circle {
+      width: 24px; height: 24px; border-radius: 50%; background: #94a3b8; color: #fff;
+      display: inline-flex; align-items: center; justify-content: center; font-weight: bold; margin-bottom: 4px;
+    }
+    .step-item.done .step-circle { background: #16a34a; }
+    .step-item.done .step-label { color: #16a34a; font-weight: bold; }
+
+    /* Info Table in Details */
+    .info-table { width: 100%; border-collapse: collapse; margin-bottom: 12px; font-size: 12px; }
+    .info-table th, .info-table td { border: 1px solid #cbd5e1; padding: 6px 8px; text-align: left; }
+    .info-table th { background-color: #f1f5f9; width: 42%; color: #072243; }
+
+    /* Details Card */
     .details-card {
-      border: 1px solid #072243; background: #f9fbfd; padding: 14px; margin-top: 10px; border-radius: 4px;
+      border: 1px solid #072243; background: #f9fbfd; padding: 12px; margin-top: 10px; border-radius: 4px;
     }
-    .detail-item {
-      border-bottom: 1px solid #d0d7de; padding: 12px 0;
-    }
+    .detail-item { border-bottom: 1px solid #d0d7de; padding: 10px 0; }
     .detail-item:last-child { border-bottom: none; }
-    .detail-item h4 { color: #072243; margin-bottom: 4px; font-size: 14px; }
-    .detail-item p { margin-bottom: 8px; font-size: 13px; }
+    .detail-item h4 { color: #072243; margin-bottom: 4px; font-size: 13px; }
+    .detail-item p { margin-bottom: 8px; font-size: 12px; }
     .doc-btn {
       background-color: #0b3b6e; color: #ffffff; border: none; padding: 5px 10px; font-size: 12px; border-radius: 3px;
     }
 
-    /* Document Viewer Modal */
+    /* Modal Overlay */
     .modal-overlay {
       position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-      background: rgba(0,0,0,0.75); display: none; justify-content: center; align-items: center; z-index: 1000; padding: 10px;
+      background: rgba(0,0,0,0.75); display: none; justify-content: center; align-items: center; z-index: 1000; padding: 12px;
     }
     .modal-content {
-      background: #fff; width: 100%; max-width: 480px; max-height: 90vh;
-      overflow: auto; padding: 14px; border-radius: 4px; position: relative;
+      background: #fff; width: 100%; max-width: 440px; max-height: 90vh;
+      overflow: auto; padding: 16px; border-radius: 4px; position: relative;
     }
     .close-modal {
       background: #cc0000; color: #fff; border: none; padding: 4px 10px; float: right; margin-bottom: 8px;
@@ -145,7 +161,7 @@
       </main>
     </div>
 
-    <!-- SECTION 2: APPLICANTS LIST (লগইন করার পর দেখাবে) -->
+    <!-- SECTION 2: APPLICANTS LIST -->
     <div id="dashboardSection" style="display: none;">
       <div class="section-bar">
         <span>Applicant List</span>
@@ -167,31 +183,56 @@
       </main>
     </div>
 
-    <!-- SECTION 3: INDIVIDUAL DETAILS VIEW (View Details ক্লিক করলে দেখাবে) -->
+    <!-- SECTION 3: INDIVIDUAL DETAILS VIEW -->
     <div id="detailsSection" style="display: none;">
       <div class="section-bar">
         <span>Applicant Details</span>
         <button onclick="backToList()" style="padding: 2px 8px; font-size: 11px;">&larr; Back to List</button>
       </div>
       <main class="form-container">
-        <div id="applicantHeaderInfo" style="display: flex; align-items: center; gap: 12px; margin-bottom: 12px;"></div>
-        
+        <!-- ছবি ও নাম -->
+        <div id="applicantHeaderInfo" style="display: flex; align-items: center; gap: 12px; margin-bottom: 10px;"></div>
+
+        <!-- ৩ ধাপের ভিজ্যুয়াল প্রোগ্রেস বার -->
+        <div class="progress-tracker">
+          <div class="step-item" id="stepNominee">
+            <div class="step-circle">1</div>
+            <div class="step-label">Nominee</div>
+          </div>
+          <div class="step-item" id="stepBiometric">
+            <div class="step-circle">2</div>
+            <div class="step-label">Biometric</div>
+          </div>
+          <div class="step-item" id="stepVisa">
+            <div class="step-circle">3</div>
+            <div class="step-label">Visa</div>
+          </div>
+        </div>
+
+                <!-- আবেদনকারীর মৌলিক তথ্য ও ভিসার বিবরণ -->
+        <table class="info-table">
+          <tr><th>Reference / TRN No</th><td id="detRefNumber"></td></tr>
+          <tr><th>Date of Birth</th><td id="detDob"></td></tr>
+          <tr><th>Nationality</th><td id="detNationality"></td></tr>
+          <tr><th>Visa Type / Subclass</th><td id="detVisaType"></td></tr>
+          <tr><th>Entry Type</th><td id="detEntryType"></td></tr>
+          <tr><th>Visa Expiry Date</th><td id="detExpiryDate"></td></tr>
+        </table>
+
+        <!-- ৩টি স্ট্যাটাস ও ডকুমেন্ট বাটন -->
         <div class="details-card">
-          <!-- ১. নমিনি অ্যাপ্লিকেশন স্ট্যাটাস -->
           <div class="detail-item">
             <h4>1. Nominee Application Status</h4>
             <p>Status: <strong id="detNomineeStatus"></strong></p>
             <button class="doc-btn" id="btnNomineeDoc">View Document</button>
           </div>
 
-          <!-- ২. বায়োমেট্রিক স্ট্যাটাস -->
           <div class="detail-item">
             <h4>2. Biometric Status</h4>
             <p>Status: <strong id="detBiometricStatus"></strong></p>
             <button class="doc-btn" id="btnBiometricDoc">View Document</button>
           </div>
 
-          <!-- ৩. ভিসা স্ট্যাটাস -->
           <div class="detail-item">
             <h4>3. Visa Status</h4>
             <p>Status: <strong id="detVisaStatus"></strong></p>
@@ -242,7 +283,6 @@
     let verifiedUsers = {};
     let pendingTargetId = null;
 
-    // মেইন লগইন সাবমিট
     document.getElementById('loginForm').addEventListener('submit', async function(e) {
       e.preventDefault();
       const loginError = document.getElementById('loginError');
@@ -271,7 +311,6 @@
       }
     });
 
-    // লিস্ট লোড করা
     async function loadDashboard() {
       document.getElementById('loginSection').style.display = 'none';
       document.getElementById('detailsSection').style.display = 'none';
@@ -299,7 +338,6 @@
       }
     }
 
-    // View Details বাটনে ক্লিক করলে নিজের নাকি অন্যজনের তা চেক করা
     function handleViewClick(id, name) {
       if (verifiedUsers[id]) {
         fetchAndShowDetails(id, verifiedUsers[id].docNumber, verifiedUsers[id].dob);
@@ -312,7 +350,6 @@
       }
     }
 
-    // অন্যজনের পপ-আপ ফর্ম সাবমিট
     document.getElementById('verifyForm').addEventListener('submit', async function(e) {
       e.preventDefault();
       const docNumber = document.getElementById('verifyDocNumber').value.trim();
@@ -329,7 +366,12 @@
       }
     });
 
-    // সার্ভার থেকে ভেরিফাই করে ডিটেইলস আনা
+    function isStepCompleted(statusText) {
+      if (!statusText) return false;
+      const s = statusText.toLowerCase();
+      return s.includes('approv') || s.includes('complet') || s.includes('grant') || s.includes('done') || s.includes('active');
+    }
+
     async function fetchAndShowDetails(id, docNumber, dob) {
       try {
         const res = await fetch('/api/applicant/' + id + '/details', {
@@ -350,12 +392,24 @@
           '<img src="' + photoSrc + '" style="width:65px; height:65px; object-fit:cover; border-radius:4px; border:1px solid #072243;">' +
           '<div>' +
             '<h3 style="color:#072243; font-size:16px;">' + person.full_name + '</h3>' +
-            '<p style="font-size:12px; color:#444;">Passport: <strong>' + person.passport_number + '</strong></p>' +
+            '<p style="font-size:12px; color:#444;">Passport No: <strong>' + person.passport_number + '</strong></p>' +
           '</div>';
+
+        const cleanDob = person.dob ? person.dob.split('T')[0] : 'N/A';
+        document.getElementById('detRefNumber').textContent = person.ref_number || 'N/A';
+        document.getElementById('detDob').textContent = cleanDob;
+        document.getElementById('detNationality').textContent = person.nationality || 'N/A';
+        document.getElementById('detVisaType').textContent = person.visa_type || 'N/A';
+        document.getElementById('detEntryType').textContent = person.entry_type || 'N/A';
+        document.getElementById('detExpiryDate').textContent = person.expiry_date || 'N/A';
 
         document.getElementById('detNomineeStatus').textContent = person.nominee_status || 'Pending';
         document.getElementById('detBiometricStatus').textContent = person.biometric_status || 'Pending';
         document.getElementById('detVisaStatus').textContent = person.visa_status || 'Pending';
+
+        document.getElementById('stepNominee').className = isStepCompleted(person.nominee_status) ? 'step-item done' : 'step-item';
+        document.getElementById('stepBiometric').className = isStepCompleted(person.biometric_status) ? 'step-item done' : 'step-item';
+        document.getElementById('stepVisa').className = isStepCompleted(person.visa_status) ? 'step-item done' : 'step-item';
 
         document.getElementById('btnNomineeDoc').onclick = () => openDocument(person.id, 'nominee', docNumber, dob);
         document.getElementById('btnBiometricDoc').onclick = () => openDocument(person.id, 'biometric', docNumber, dob);
@@ -367,8 +421,7 @@
       }
     }
 
-    // ডকুমেন্ট ওপেন করা
-    async function openDocument(id, type, docNumber, dob) {
+        async function openDocument(id, type, docNumber, dob) {
       const modal = document.getElementById('docModal');
       const container = document.getElementById('docViewerContainer');
       modal.style.display = 'flex';
@@ -422,3 +475,5 @@
 
 </body>
 </html>
+
+        
