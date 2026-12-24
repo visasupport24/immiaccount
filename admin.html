@@ -23,22 +23,27 @@
     button:hover { background: #0d3666; }
     .list-item {
       display: flex; justify-content: space-between; align-items: center;
-      border-bottom: 1px solid #ddd; padding: 8px 0; font-size: 13px;
+      border-bottom: 1px solid #ddd; padding: 8px 0; font-size: 13px; gap: 6px;
     }
-    .del-btn { width: auto; background: #cc0000; padding: 4px 8px; font-size: 11px; }
+    .action-btns { display: flex; gap: 5px; flex-shrink: 0; }
+    .edit-btn { width: auto; background: #0284c7; padding: 5px 10px; font-size: 11px; }
+    .del-btn { width: auto; background: #cc0000; padding: 5px 10px; font-size: 11px; }
+    .cancel-btn { background: #64748b; margin-top: 8px; display: none; }
+    .edit-hint { font-size: 11px; color: #0284c7; display: none; margin-top: 2px; }
   </style>
 </head>
 <body>
   <div class="container">
-    <h2>Admin Panel - Add Applicant &amp; Documents</h2>
+    <h2 id="formHeaderTitle">Admin Panel - Add Applicant &amp; Documents</h2>
 
     <form id="adminForm">
+      <input type="hidden" id="editId" value="">
+
       <div class="group">
         <label>Admin Password *</label>
         <input type="password" id="adminPass" placeholder="Enter admin password (default: admin123)" required>
       </div>
 
-      <!-- মৌলিক তথ্য -->
       <div class="box">
         <div class="box-title">Basic Applicant Information</div>
         <div class="group">
@@ -64,6 +69,7 @@
         <div class="group">
           <label>Applicant Photo (JPG/PNG)</label>
           <input type="file" id="photoFile" accept="image/*">
+          <span class="edit-hint">Leave blank to keep existing photo</span>
         </div>
         <div class="group">
           <label>Main List Application Status *</label>
@@ -71,7 +77,6 @@
         </div>
       </div>
 
-      <!-- ভিসা ও ভ্রমণ সংক্রান্ত তথ্য -->
       <div class="box">
         <div class="box-title">Visa &amp; Travel Details</div>
         <div class="group">
@@ -91,7 +96,6 @@
         </div>
       </div>
 
-      <!-- ১. নমিনি -->
       <div class="box">
         <div class="group">
           <label>1. Nominee Application Status *</label>
@@ -100,10 +104,10 @@
         <div class="group">
           <label>Upload Nominee Document (Image or PDF)</label>
           <input type="file" id="nomineeFile" accept="image/*,application/pdf">
+          <span class="edit-hint">Leave blank to keep existing document</span>
         </div>
       </div>
 
-      <!-- ২. বায়োমেট্রিক -->
       <div class="box">
         <div class="group">
           <label>2. Biometric Status *</label>
@@ -112,10 +116,10 @@
         <div class="group">
           <label>Upload Biometric Document (Image or PDF)</label>
           <input type="file" id="biometricFile" accept="image/*,application/pdf">
+          <span class="edit-hint">Leave blank to keep existing document</span>
         </div>
       </div>
 
-      <!-- ৩. ভিসা -->
       <div class="box">
         <div class="group">
           <label>3. Visa Status *</label>
@@ -124,10 +128,12 @@
         <div class="group">
           <label>Upload Visa Document (Image or PDF)</label>
           <input type="file" id="visaFile" accept="image/*,application/pdf">
+          <span class="edit-hint">Leave blank to keep existing document</span>
         </div>
       </div>
 
       <button type="submit" id="submitBtn">Save Applicant Data</button>
+      <button type="button" id="cancelEditBtn" class="cancel-btn" onclick="cancelEdit()">Cancel Edit</button>
     </form>
 
     <p id="msg" style="margin-top: 10px; font-weight: bold; text-align: center;"></p>
@@ -138,6 +144,8 @@
   </div>
 
   <script>
+    let applicantsList = [];
+
     function fileToBase64(file) {
       return new Promise((resolve, reject) => {
         if (!file) return resolve(null);
@@ -152,8 +160,10 @@
       e.preventDefault();
       const btn = document.getElementById('submitBtn');
       const msg = document.getElementById('msg');
+      const editId = document.getElementById('editId').value;
+
       btn.disabled = true;
-      btn.textContent = 'Uploading & Saving... Please wait';
+      btn.textContent = editId ? 'Updating... Please wait' : 'Saving... Please wait';
       msg.textContent = '';
 
       try {
@@ -182,8 +192,11 @@
           visaDoc: visaDoc
         };
 
-        const res = await fetch('/api/admin/add', {
-          method: 'POST',
+        const url = editId ? '/api/admin/update/' + editId : '/api/admin/add';
+        const method = editId ? 'PUT' : 'POST';
+
+        const res = await fetch(url, {
+          method: method,
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(payload)
         });
@@ -192,9 +205,7 @@
         if (data.success) {
           msg.style.color = 'green';
           msg.textContent = data.message;
-          const savedPass = document.getElementById('adminPass').value;
-          document.getElementById('adminForm').reset();
-          document.getElementById('adminPass').value = savedPass;
+          cancelEdit();
           loadExisting();
         } else {
           msg.style.color = 'red';
@@ -205,26 +216,66 @@
         msg.textContent = 'Error uploading files. Keep file sizes under 3MB.';
       } finally {
         btn.disabled = false;
-        btn.textContent = 'Save Applicant Data';
+        btn.textContent = document.getElementById('editId').value ? 'Update Applicant Data' : 'Save Applicant Data';
       }
     });
+
+        function startEdit(id) {
+      const p = applicantsList.find(item => item.id === id);
+      if (!p) return;
+
+      document.getElementById('editId').value = p.id;
+      document.getElementById('fullName').value = p.full_name || '';
+      document.getElementById('passportNumber').value = p.passport_number || '';
+      document.getElementById('dob').value = p.dob ? p.dob.split('T')[0] : '';
+      document.getElementById('nationality').value = p.nationality || '';
+      document.getElementById('refNumber').value = p.ref_number || '';
+      document.getElementById('overallStatus').value = p.overall_status || '';
+      document.getElementById('visaType').value = p.visa_type || '';
+      document.getElementById('entryType').value = p.entry_type || 'Multiple Entry';
+      document.getElementById('expiryDate').value = p.expiry_date || '';
+      document.getElementById('nomineeStatus').value = p.nominee_status || '';
+      document.getElementById('biometricStatus').value = p.biometric_status || '';
+      document.getElementById('visaStatus').value = p.visa_status || '';
+
+      document.getElementById('formHeaderTitle').textContent = 'Edit Applicant: ' + p.full_name;
+      document.getElementById('submitBtn').textContent = 'Update Applicant Data';
+      document.getElementById('cancelEditBtn').style.display = 'block';
+      document.querySelectorAll('.edit-hint').forEach(el => el.style.display = 'block');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function cancelEdit() {
+      const savedPass = document.getElementById('adminPass').value;
+      document.getElementById('adminForm').reset();
+      document.getElementById('adminPass').value = savedPass;
+      document.getElementById('editId').value = '';
+      document.getElementById('formHeaderTitle').textContent = 'Admin Panel - Add Applicant & Documents';
+      document.getElementById('submitBtn').textContent = 'Save Applicant Data';
+      document.getElementById('cancelEditBtn').style.display = 'none';
+      document.querySelectorAll('.edit-hint').forEach(el => el.style.display = 'none');
+    }
 
     async function loadExisting() {
       const res = await fetch('/api/applicants');
       const data = await res.json();
       const container = document.getElementById('existingList');
       if (data.success) {
+        applicantsList = data.data;
         container.innerHTML = '';
-        data.data.forEach((p, idx) => {
+        applicantsList.forEach((p, idx) => {
           container.innerHTML += '<div class="list-item">' +
             '<span><strong>' + (idx + 1) + '. ' + p.full_name + '</strong> (' + p.passport_number + ')</span>' +
-            '<button class="del-btn" onclick="deleteApplicant(' + p.id + ')">Delete</button>' +
+            '<div class="action-btns">' +
+              '<button type="button" class="edit-btn" onclick="startEdit(' + p.id + ')">Edit</button>' +
+              '<button type="button" class="del-btn" onclick="deleteApplicant(' + p.id + ')">Delete</button>' +
+            '</div>' +
           '</div>';
         });
       }
     }
 
-        async function deleteApplicant(id) {
+    async function deleteApplicant(id) {
       const adminPass = document.getElementById('adminPass').value;
       if (!adminPass) return alert('Please enter Admin Password at the top first!');
       if (!confirm('Are you sure you want to delete this record?')) return;
