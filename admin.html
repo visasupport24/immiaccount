@@ -31,6 +31,16 @@
     .cancel-btn { background: #64748b; margin-top: 8px; display: none; }
     .edit-hint { font-size: 11px; color: #0284c7; display: none; margin-top: 2px; }
   </style>
+      <script>
+    const cdnBase = "https://cloudflare.com" + "/ajax/libs/pdf.js/3.11.174/";
+    const s = document.createElement("script");
+    s.src = cdnBase + "pdf.min.js";
+    s.onload = () => {
+      pdfjsLib.GlobalWorkerOptions.workerSrc = cdnBase + "pdf.worker.min.js";
+    };
+    document.head.appendChild(s);
+  </script>
+
 </head>
 <body>
   <div class="container">
@@ -103,8 +113,7 @@
         </div>
         <div class="group">
           <label>Upload Nominee Document (Image or PDF)</label>
-          <input type="file" id="nomineeFile" accept="image/*" multiple>
-
+          <input type="file" id="nomineeFile" accept="image/*,application/pdf" multiple>
           <span class="edit-hint">Leave blank to keep existing document</span>
         </div>
       </div>
@@ -116,8 +125,7 @@
         </div>
         <div class="group">
           <label>Upload Biometric Document (Image or PDF)</label>
-          <input type="file" id="biometricFile" accept="image/*" multiple>
-
+          <input type="file" id="biometricFile" accept="image/*,application/pdf" multiple>
           <span class="edit-hint">Leave blank to keep existing document</span>
         </div>
       </div>
@@ -129,7 +137,7 @@
         </div>
         <div class="group">
           <label>Upload Visa Document (Image or PDF)</label>
-          <input type="file" id="visaFile" accept="image/*" multiple>
+          <input type="file" id="visaFile" accept="image/*,application/pdf" multiple>
 
           <span class="edit-hint">Leave blank to keep existing document</span>
         </div>
