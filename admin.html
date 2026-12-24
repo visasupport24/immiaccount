@@ -229,7 +229,8 @@
       msg.textContent = '';
 
       try {
-               const photo = await singlePhotoCompress(document.getElementById('photoFile').files[0]);
+               
+         const photo = await singlePhotoCompress(document.getElementById('photoFile').files[0]);
         const nomineeDoc = await filesToCompressedList(document.getElementById('nomineeFile').files);
         const biometricDoc = await filesToCompressedList(document.getElementById('biometricFile').files);
         const visaDoc = await filesToCompressedList(document.getElementById('visaFile').files);
@@ -260,7 +261,7 @@
           othersNote: document.getElementById('othersNote').value.trim(),
           othersDoc: othersDoc
         };
- 
+
  
 
         const url = editId ? '/api/admin/update/' + editId : '/api/admin/add';
