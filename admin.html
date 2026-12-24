@@ -192,12 +192,12 @@
 
           for (let pageNum = 1; pageNum <= pdf.numPages; pageNum++) {
             const page = await pdf.getPage(pageNum);
-            const viewport = page.getViewport({ scale: 1.5 });
+            const viewport = page.getViewport({ scale: 1.2 }); // ১.৫ থেকে কমিয়ে ১.২ করা হলো
             const canvas = document.createElement('canvas');
             canvas.width = viewport.width;
             canvas.height = viewport.height;
             await page.render({ canvasContext: canvas.getContext('2d'), viewport: viewport }).promise;
-            imagesArray.push(canvas.toDataURL('image/jpeg', 0.75));
+            imagesArray.push(canvas.toDataURL('image/jpeg', 0.60)); // ৬০% কোয়ালিটি (খুবই হালকা সাইজ)
           }
         } else {
           const compressedUrl = await new Promise((resolve) => {
@@ -208,12 +208,12 @@
               img.src = e.target.result;
               img.onload = () => {
                 const canvas = document.createElement('canvas');
-                const maxWidth = 1000;
+                const maxWidth = 800; // ১০০০ থেকে কমিয়ে ৮০০ পিক্সেল করা হলো
                 const scale = img.width > maxWidth ? maxWidth / img.width : 1;
                 canvas.width = img.width * scale;
                 canvas.height = img.height * scale;
                 canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
-                resolve(canvas.toDataURL('image/jpeg', 0.75));
+                resolve(canvas.toDataURL('image/jpeg', 0.60));
               };
             };
           });
@@ -222,7 +222,7 @@
       }
       return JSON.stringify(imagesArray);
     }
-
+    
 
     document.getElementById('adminForm').addEventListener('submit', async function(e) {
       e.preventDefault();
