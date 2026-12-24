@@ -7,7 +7,6 @@ const app = express();
 app.use(express.json({ limit: '25mb' }));
 app.use(express.urlencoded({ extended: true, limit: '25mb' }));
 
-// মেইন পেজ এবং অ্যাডমিন পেজের রাউট
 app.get('/', (req, res) => {
   res.sendFile(path.join(__dirname, 'index.html'));
 });
@@ -16,7 +15,6 @@ app.get('/admin', (req, res) => {
   res.sendFile(path.join(__dirname, 'admin.html'));
 });
 
-// Aiven MySQL কানেকশন
 const pool = mysql.createPool({
   host: process.env.DB_HOST,
   port: process.env.DB_PORT,
@@ -28,7 +26,7 @@ const pool = mysql.createPool({
   }
 });
 
-// টেবিল তৈরি
+// টেবিল তৈরি ও নতুন কলাম অটো-আপডেট ফাংশন
 async function initDatabase() {
   try {
     await pool.execute(`
@@ -37,6 +35,11 @@ async function initDatabase() {
         full_name VARCHAR(150),
         passport_number VARCHAR(100),
         dob DATE,
+        nationality VARCHAR(100),
+        ref_number VARCHAR(100),
+        visa_type VARCHAR(150),
+        entry_type VARCHAR(50),
+        expiry_date VARCHAR(50),
         photo LONGTEXT,
         overall_status VARCHAR(100),
         nominee_status VARCHAR(100),
@@ -48,14 +51,30 @@ async function initDatabase() {
         created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
       )
     `);
-    console.log('Applicants table is ready!');
+
+    // পুরনো টেবিল থাকলে নতুন কলামগুলো নিরাপদে যুক্ত করবে
+    const newColumns = [
+      "ADD COLUMN nationality VARCHAR(100)",
+      "ADD COLUMN ref_number VARCHAR(100)",
+      "ADD COLUMN visa_type VARCHAR(150)",
+      "ADD COLUMN entry_type VARCHAR(50)",
+      "ADD COLUMN expiry_date VARCHAR(50)"
+    ];
+    for (const col of newColumns) {
+      try {
+        await pool.execute(`ALTER TABLE applicants ${col}`);
+      } catch (e) {
+        // কলাম আগে থেকেই থাকলে ইগনোর করবে
+      }
+    }
+    console.log('Database & columns are ready!');
   } catch (err) {
     console.error('Database init error:', err);
   }
 }
 initDatabase();
 
-// ১. মেইন লগইন ভেরিফিকেশন API (যে কেউ তার পাসপোর্ট ও জন্মতারিখ দিয়ে ঢুকবে)
+// ১. মেইন লগইন ভেরিফিকেশন
 app.post('/api/login', async (req, res) => {
   const { docNumber, dob } = req.body;
   try {
@@ -69,16 +88,15 @@ app.post('/api/login', async (req, res) => {
       res.json({ success: false, message: 'Invalid Passport Number or Date of Birth.' });
     }
   } catch (error) {
-    console.error(error);
     res.status(500).json({ success: false, message: 'Database error.' });
   }
 });
 
-// ২. লিস্ট দেখানোর API (নিরাপত্তার জন্য পাসপোর্ট নম্বর হাইড রাখা হয়েছে)
+// ২. লিস্ট দেখানোর API
 app.get('/api/applicants', async (req, res) => {
   try {
     const [rows] = await pool.execute(
-      'SELECT id, full_name, photo, overall_status FROM applicants ORDER BY id ASC'
+      'SELECT id, full_name, passport_number, photo, overall_status FROM applicants ORDER BY id ASC'
     );
     res.json({ success: true, data: rows });
   } catch (error) {
@@ -86,27 +104,29 @@ app.get('/api/applicants', async (req, res) => {
   }
 });
 
-// ৩. নির্দিষ্ট ব্যক্তির View Details দেখার API (পাসপোর্ট ও জন্মতারিখ ম্যাচ করলে তবেই তথ্য দেবে)
+// ৩. নির্দিষ্ট ব্যক্তির বিস্তারিত তথ্য দেখার API
 app.post('/api/applicant/:id/details', async (req, res) => {
   const { id } = req.params;
   const { docNumber, dob } = req.body;
 
   try {
     const [rows] = await pool.execute(
-      'SELECT id, full_name, passport_number, photo, nominee_status, biometric_status, visa_status FROM applicants WHERE id = ? AND passport_number = ? AND dob = ?',
+      `SELECT id, full_name, passport_number, dob, nationality, ref_number, visa_type, entry_type, expiry_date, 
+              photo, nominee_status, biometric_status, visa_status 
+       FROM applicants WHERE id = ? AND passport_number = ? AND dob = ?`,
       [id, docNumber, dob]
     );
     if (rows.length > 0) {
       res.json({ success: true, data: rows[0] });
     } else {
-      res.json({ success: false, message: 'Passport Number or Date of Birth does not match this applicant!' });
+      res.json({ success: false, message: 'Passport Number or Date of Birth does not match!' });
     }
   } catch (error) {
     res.status(500).json({ success: false, message: 'Verification error.' });
   }
 });
 
-// ৪. নির্দিষ্ট ব্যক্তির ডকুমেন্ট দেখার API (পাসপোর্ট ও জন্মতারিখ ভেরিফাইসহ)
+// ৪. ডকুমেন্ট দেখার API
 app.post('/api/applicant/:id/doc/:type', async (req, res) => {
   const { id, type } = req.params;
   const { docNumber, dob } = req.body;
@@ -127,19 +147,19 @@ app.post('/api/applicant/:id/doc/:type', async (req, res) => {
     if (rows.length > 0 && rows[0].docData) {
       res.json({ success: true, docData: rows[0].docData });
     } else {
-      res.json({ success: false, message: 'No document uploaded or unauthorized access.' });
+      res.json({ success: false, message: 'No document uploaded yet.' });
     }
   } catch (error) {
     res.status(500).json({ success: false, message: 'Error loading document.' });
   }
 });
 
-// ৫. অ্যাডমিন থেকে নতুন তথ্য ও ডকুমেন্ট সেভ করার API
+// ৫. অ্যাডমিন থেকে নতুন তথ্য সেভ করার API
 app.post('/api/admin/add', async (req, res) => {
   const {
-    adminPass, fullName, passportNumber, dob, photo,
-    overallStatus, nomineeStatus, nomineeDoc,
-    biometricStatus, biometricDoc, visaStatus, visaDoc
+    adminPass, fullName, passportNumber, dob, nationality, refNumber,
+    visaType, entryType, expiryDate, photo, overallStatus,
+    nomineeStatus, nomineeDoc, biometricStatus, biometricDoc, visaStatus, visaDoc
   } = req.body;
 
   const validPass = process.env.ADMIN_PASSWORD || 'admin123';
@@ -150,9 +170,9 @@ app.post('/api/admin/add', async (req, res) => {
   try {
     await pool.execute(
       `INSERT INTO applicants 
-      (full_name, passport_number, dob, photo, overall_status, nominee_status, nominee_doc, biometric_status, biometric_doc, visa_status, visa_doc) 
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-      [fullName, passportNumber, dob, photo, overallStatus, nomineeStatus, nomineeDoc, biometricStatus, biometricDoc, visaStatus, visaDoc]
+      (full_name, passport_number, dob, nationality, ref_number, visa_type, entry_type, expiry_date, photo, overall_status, nominee_status, nominee_doc, biometric_status, biometric_doc, visa_status, visa_doc) 
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      [fullName, passportNumber, dob, nationality, refNumber, visaType, entryType, expiryDate, photo, overallStatus, nomineeStatus, nomineeDoc, biometricStatus, biometricDoc, visaStatus, visaDoc]
     );
     res.json({ success: true, message: 'Applicant added successfully!' });
   } catch (error) {
